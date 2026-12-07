@@ -8,6 +8,13 @@
   height: calc(100svh - 144px);
   min-height: 420px;
 }
+/* a phone held sideways: fit the book to the short screen */
+@media (max-height: 500px) {
+  .stage {
+    height: calc(100svh - 96px);
+    min-height: 240px;
+  }
+}
 
 .book {
   position: relative;

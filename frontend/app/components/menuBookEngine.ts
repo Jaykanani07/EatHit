@@ -481,7 +481,8 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
 
   let shape = "";
   function layout() {
-    const phone = window.innerWidth <= PHONE;
+    // one page on phones and upright tablets, where two pages would be too small to read
+    const phone = window.innerWidth <= PHONE || window.innerHeight > window.innerWidth;
     const size = `${stage.clientWidth}x${stage.clientHeight}x${phone}`;
     if (size === shape) return;
     shape = size;
@@ -491,7 +492,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     tabs.style.display = single ? "none" : "flex";
     const room = stage.clientHeight - 40;
     const widest = single ? stage.clientWidth - 44 : (stage.clientWidth - 200) / 2;
-    W = Math.floor(Math.max(150, Math.min(widest, (room * PAGE_W) / PAGE_H, 520)));
+    W = Math.floor(Math.max(150, Math.min(widest, (room * PAGE_W) / PAGE_H, 760)));
     H = Math.round((W * PAGE_H) / PAGE_W);
     pos = pageToPos(pageIndex);
     book.style.width = `${single ? W : 2 * W}px`;

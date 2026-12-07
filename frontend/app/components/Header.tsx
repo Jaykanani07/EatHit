@@ -8,18 +8,12 @@ const NAV_ACTIVE =
   "relative py-1 text-[#2B1810] font-bold after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#C33130] cursor-pointer hover:text-[#C33130] transition-colors";
 const NAV_IDLE = "py-1 text-[#2B1810]/80 hover:text-[#C33130] transition-colors cursor-pointer";
 
-/* Links to sections of the home page. On the home page they scroll smoothly;
-   on any other page they navigate to the home page at that section. */
-const SECTION_LINKS = [
-  { id: "share-the-crunch", label: "Flavours" },
-  { id: "brand-statement", label: "Manifesto" },
-  { id: "footer", label: "Where to Buy" },
-];
-
 export default function Header() {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const onProducts = pathname === "/product" || pathname === "/products";
+
+  const onContact = pathname === "/contact" || pathname === "/contact-us";
 
   const scrollHomeToTop = (e: React.MouseEvent) => {
     if (!onHome) return;
@@ -53,7 +47,7 @@ export default function Header() {
         </div>
 
         {/* Center: Navigation Links */}
-        <nav className="hidden md:flex items-center justify-center gap-6 lg:gap-8 text-xs sm:text-sm font-semibold text-[#2B1810]">
+        <nav className="flex items-center justify-center gap-4 min-[400px]:gap-6 lg:gap-8 whitespace-nowrap text-[13px] sm:text-sm font-semibold text-[#2B1810]">
           <Link
             href="/"
             onClick={scrollHomeToTop}
@@ -69,21 +63,13 @@ export default function Header() {
           >
             Products
           </Link>
-          {SECTION_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={onHome ? `#${link.id}` : `/#${link.id}`}
-              onClick={(e) => {
-                if (!onHome) return;
-                e.preventDefault();
-                document.body.style.overflowY = "";
-                document.getElementById(link.id)?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={NAV_IDLE}
-            >
-              {link.label}
-            </a>
-          ))}
+          <Link
+            href="/contact"
+            aria-current={onContact ? "page" : undefined}
+            className={onContact ? NAV_ACTIVE : NAV_IDLE}
+          >
+            Contact Us
+          </Link>
         </nav>
 
         {/* Right Spacer for Symmetrical Nav Centering */}

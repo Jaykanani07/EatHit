@@ -60,7 +60,7 @@ function Stamp() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute -right-2 -top-16 h-28 w-28 sm:-right-9 sm:-top-[4.5rem] sm:h-36 sm:w-36"
+      className="pointer-events-none absolute -right-2 -top-16 h-28 w-28 sm:-right-4 sm:-top-[4.5rem] lg:-right-9 sm:h-36 sm:w-36"
     >
       <svg viewBox="0 0 150 150" className="h-full w-full -rotate-12">
         <defs>
@@ -123,7 +123,7 @@ export default function Footer() {
         </div>
 
         {/* Back-of-pack label */}
-        <div className="relative grid grid-cols-1 border-[3px] border-brand-dark md:grid-cols-[1.3fr_1fr_0.9fr]">
+        <div className="relative grid grid-cols-1 border-[3px] border-brand-dark md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr]">
           <Stamp />
 
           {/* Made by */}
@@ -189,7 +189,7 @@ export default function Footer() {
           </div>
 
           {/* Say hello */}
-          <div className="border-t-[1.5px] border-brand-dark px-6 pb-9 sm:px-9 sm:pb-11 md:border-l-[1.5px] md:border-t-0">
+          <div className="border-t-[1.5px] border-brand-dark px-6 pb-9 sm:px-9 sm:pb-11 md:col-span-2 lg:col-span-1 lg:border-l-[1.5px] lg:border-t-0">
             <ColumnHeading>Say hello</ColumnHeading>
             <ul className="m-0 list-none space-y-2 p-0 text-base font-semibold sm:text-[17px]">
               <li>

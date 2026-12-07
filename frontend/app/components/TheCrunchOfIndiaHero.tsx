@@ -534,17 +534,17 @@ export default function TheCrunchOfIndiaHero() {
           {/* Layer 5: Hero Headline (sitting on cream wall) */}
           <div
             className="absolute left-1/2 -translate-x-1/2 text-center pointer-events-none select-none z-20 w-full max-w-[90%]"
-            style={{ top: "15%" }}
+            style={{ top: "max(15%, calc((56.25vw - 100svh) / 2 + 5rem))" }}
           >
             <h1
               className="font-black uppercase tracking-tight font-[family-name:var(--font-outfit)] leading-[0.84] text-[#24120A]"
-              style={{ fontSize: "clamp(2rem, 4.8cqw, 5.8rem)" }}
+              style={{ fontSize: "clamp(min(2rem, 11vw), 4.8cqw, 5.8rem)" }}
             >
               THE CRUNCH
               <br />
               <span
                 className="relative inline-block text-[#D48B28] font-[family-name:var(--font-caveat)] capitalize -rotate-2 -mt-1 sm:-mt-2 drop-shadow-sm"
-                style={{ fontSize: "clamp(2.6rem, 6.2cqw, 7.5rem)" }}
+                style={{ fontSize: "clamp(min(2.6rem, 14vw), 6.2cqw, 7.5rem)" }}
               >
                 Of India
                 {/* Golden Brush Underline */}
@@ -568,7 +568,7 @@ export default function TheCrunchOfIndiaHero() {
           </div>
 
           {/* Layer 6: Product Carousel Slots & Center Disc */}
-          <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 pointer-events-none [@media(max-height:500px)]:z-30 [@media(max-height:500px)]:origin-[50%_80%] [@media(max-height:500px)]:scale-[0.8]">
             {FLAVORS.map((flavor, i) => (
               <ProductSlot
                 key={flavor.id}
