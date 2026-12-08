@@ -343,3 +343,32 @@
 .toc:hover b {
   color: #c33130;
 }
+/* phones: the binding is along the top, stacked pages along the bottom */
+.book[data-vertical] .right .in::before {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 34px;
+  background: linear-gradient(to bottom, rgba(70, 38, 16, 0.24), rgba(70, 38, 16, 0.08) 38%, transparent);
+}
+
+.book[data-vertical] .edge {
+  top: auto;
+  bottom: -7px;
+  left: 4px;
+  right: 4px;
+  width: auto;
+  height: 9px;
+  background: repeating-linear-gradient(0deg, #fff9ee 0 2px, #d3c0a0 2px 3px);
+}
+
+/* Lighter shadow blur kernel for smooth 60-120fps WebKit page curls on phones */
+.book[data-vertical] .in .pouch {
+  filter: drop-shadow(0 10px 8px rgba(70, 35, 10, 0.28));
+}
+
+.book[data-vertical] .in .disc {
+  filter: drop-shadow(0 8px 6px rgba(70, 35, 10, 0.26));
+}

@@ -169,6 +169,7 @@ export default function CrunchRainSection() {
     type State = {
       el: HTMLElement;
       def: ItemDef;
+      mobileVisible: boolean;
       x: number;
       y: number;
       vx: number;       // horizontal drift velocity (px/sec)
@@ -204,6 +205,7 @@ export default function CrunchRainSection() {
       return {
         el,
         def,
+        mobileVisible: (i >= 7 && i <= 16) || i === 19 || i === 20,
         x: startX,
         y: startY,
         vx: (Math.random() - 0.5) * 36, // random horizontal drift across screen
@@ -227,11 +229,17 @@ export default function CrunchRainSection() {
     let animId = 0;
 
     const updatePhysics = (now: number) => {
+      const isMobile = stageW < 768;
+      if (isMobile && lastTime && now - lastTime < 15) {
+        animId = requestAnimationFrame(updatePhysics);
+        return;
+      }
       const dt = Math.min(0.08, (now - lastTime) / 1000);
       lastTime = now;
 
       for (let i = 0; i < states.length; i++) {
         const s = states[i];
+        if (isMobile && !s.mobileVisible) continue;
         const def = s.def;
 
         // Vertical movement with natural gravity speed
@@ -341,7 +349,7 @@ export default function CrunchRainSection() {
       {/* Paper grain + soft light so the red never reads as a flat fill */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.16] mix-blend-multiply"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
         style={{ backgroundImage: GRAIN_URL }}
       />
       <div
@@ -358,7 +366,7 @@ export default function CrunchRainSection() {
         aria-hidden="true"
         viewBox="0 0 1440 46"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute -top-px inset-x-0 z-40 h-[clamp(26px,3.4vw,48px)] w-full drop-shadow-[0_3px_2px_rgba(70,6,6,0.35)]"
+        className="pointer-events-none absolute -top-px inset-x-0 z-40 h-[clamp(26px,3.4vw,48px)] w-full"
       >
         <path d={TORN_BACK} fill="#E2D9C6" />
         <path d={TORN_FRONT} fill={PARCHMENT} />
@@ -398,12 +406,13 @@ export default function CrunchRainSection() {
             const isFar = item.depth === "far";
             const isPouch = item.isPouch;
             const pouchAspect = 1.35; // Authentic stand-up snack pouch aspect ratio
+            const mobileVisible = (i >= 7 && i <= 16) || i === 19 || i === 20;
 
             return (
               <div
                 key={i}
                 data-fall-item=""
-                className={`absolute left-0 top-0 will-change-transform ${isNear ? "z-25" : isFar ? "z-5 opacity-75" : "z-10"}`}
+                className={`absolute left-0 top-0 will-change-transform ${mobileVisible ? "" : "hidden md:block "} ${isNear ? "z-25" : isFar ? "z-5 opacity-75" : "z-10"}`}
                 style={{
                   width: `clamp(45px, ${item.baseSize * 0.1}vw, ${item.baseSize}px)`,
                   height: isPouch
@@ -427,10 +436,10 @@ export default function CrunchRainSection() {
                   {isPouch && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[6px] opacity-25 mix-blend-overlay"
+                      className="pointer-events-none absolute inset-0 rounded-[6px] opacity-20"
                       style={{
                         background:
-                          "linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0.3) 100%)",
+                          "linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0.22) 100%)",
                       }}
                     />
                   )}

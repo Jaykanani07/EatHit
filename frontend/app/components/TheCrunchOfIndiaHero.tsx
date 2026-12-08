@@ -102,7 +102,7 @@ const SLOTS: Record<number, SlotConfig> = {
     opacity: 1,
     scale: 1,
     rotate: 0,
-    shadow: "drop-shadow-[0_26px_40px_rgba(0,0,0,0.45)]",
+    shadow: "drop-shadow-[0_14px_16px_rgba(0,0,0,0.36)] md:drop-shadow-[0_26px_40px_rgba(0,0,0,0.45)]",
     responsiveClass: "block",
   },
   [1]: {
@@ -176,6 +176,7 @@ function ProductSlot({
       }
       style={{
         aspectRatio: "1145 / 1374",
+        willChange: "transform, opacity",
       }}
     >
       <div className="relative w-full h-full">
@@ -243,8 +244,17 @@ function Disc({
               opacity: { duration: 0.25 },
             },
           }}
-          className="relative w-full h-full filter drop-shadow-[0_20px_32px_rgba(0,0,0,0.44)]"
+          className="relative w-full h-full will-change-transform"
         >
+          {/* Soft radial disc shadow avoids iOS WebKit drop-shadow re-rasterization while spinning */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[6%] translate-y-[8%] rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(0,0,0,0.44) 38%, rgba(0,0,0,0.18) 58%, transparent 74%)",
+            }}
+          />
           <Image
             src={activeFlavor.discImg}
             alt={`${activeFlavor.name} crisp round`}
@@ -485,6 +495,7 @@ export default function TheCrunchOfIndiaHero() {
   return (
     <section
       className="relative w-full h-full max-h-screen overflow-hidden text-[#2B1810] select-none"
+      style={{ touchAction: currentStep < SEQUENCE.length - 1 ? "none" : "pan-y" }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >

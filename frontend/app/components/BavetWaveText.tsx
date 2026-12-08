@@ -23,27 +23,35 @@ export default function BavetWaveText({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // High-resolution canvas coordinate system
+    // High-resolution logical coordinate system
     const CANVAS_WIDTH = 2000;
     const CANVAS_HEIGHT = 900;
+    const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 768;
+    const scale = isSmallScreen ? 0.5 : 1;
+    const pixelWidth = CANVAS_WIDTH * scale;
+    const pixelHeight = CANVAS_HEIGHT * scale;
 
-    canvas.width = CANVAS_WIDTH;
-    canvas.height = CANVAS_HEIGHT;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
 
-    // Offscreen buffer canvas to hold unwarped crisp vector text
+    // Offscreen buffer canvas matched 1:1 to display canvas pixels (4x less memory & no per-slice downscale on mobile)
     if (!bufferRef.current) {
       bufferRef.current = document.createElement("canvas");
     }
     const buffer = bufferRef.current;
-    buffer.width = CANVAS_WIDTH;
-    buffer.height = CANVAS_HEIGHT;
+    buffer.width = pixelWidth;
+    buffer.height = pixelHeight;
 
     const bCtx = buffer.getContext("2d", { alpha: true });
     const renderCtx = canvas.getContext("2d");
     if (!bCtx || !renderCtx) return;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let isVisible = false;
+
     function drawSourceText() {
       if (!bCtx) return;
+      bCtx.setTransform(scale, 0, 0, scale, 0, 0);
       bCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       bCtx.textAlign = "center";
       bCtx.textBaseline = "middle";
@@ -78,6 +86,11 @@ export default function BavetWaveText({
       // Bottom Line: Solid Fill ("CRUNCH") matching Bavet
       bCtx.fillStyle = "#C33130";
       bCtx.fillText(line2, cx, yBottom);
+
+      if (reducedMotion || !isVisible) {
+        renderCtx?.clearRect(0, 0, pixelWidth, pixelHeight);
+        renderCtx?.drawImage(buffer, 0, 0);
+      }
     }
 
     // Initial draw
@@ -108,38 +121,48 @@ export default function BavetWaveText({
       });
     }
 
+    if (reducedMotion) return;
+
     // Continuous Sine-Wave (Flag-Ripple) Text Distortion Parameters
     let time = 0;
-    const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 768;
-    const sliceWidth = isSmallScreen ? 6 : 3; // Visually identical ripple with 3x fewer drawImage calls on mobile
-    const amplitudeY = 18; // Vertical wave displacement (flag ripple)
+    let lastTime = 0;
+    const sliceWidth = isSmallScreen ? 5 : 3; // 1:1 pixel blit on half-res mobile buffer (~200 calls)
+    const amplitudeY = 18 * scale; // Vertical wave displacement (flag ripple)
     const amplitudeScale = 0.038; // 3D depth expansion/contraction
-    const frequency = 0.005; // Wave width across the letters
-    const speed = 0.03; // Smooth continuous waving banner motion
-    let isVisible = false;
+    const frequency = 0.005 / scale; // Wave width matching logical 2000px coordinate space
+    const radPerSec = 1.8; // 0.03 * 60fps
 
-    function renderWave() {
+    function renderWave(now: number) {
       if (!isVisible || !canvas || !buffer || !renderCtx) {
         animRef.current = null;
         return;
       }
 
-      renderCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      // Cap mobile ProMotion (120Hz) canvas repaints to ~60fps
+      if (isSmallScreen && lastTime && now - lastTime < 15) {
+        animRef.current = requestAnimationFrame(renderWave);
+        return;
+      }
 
-      for (let x = 0; x < CANVAS_WIDTH; x += sliceWidth) {
-        const wave = Math.sin(x * frequency + time);
-        const yOffset = wave * amplitudeY;
-        const scaleY = 1 + Math.cos(x * frequency + time) * amplitudeScale;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
 
-        const destHeight = CANVAS_HEIGHT * scaleY;
-        const destY = (CANVAS_HEIGHT - destHeight) / 2 + yOffset;
+      renderCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+
+      for (let x = 0; x < pixelWidth; x += sliceWidth) {
+        const phase = x * frequency + time;
+        const yOffset = Math.sin(phase) * amplitudeY;
+        const scaleY = 1 + Math.cos(phase) * amplitudeScale;
+
+        const destHeight = pixelHeight * scaleY;
+        const destY = (pixelHeight - destHeight) / 2 + yOffset;
 
         renderCtx.drawImage(
           buffer,
           x,
           0,
           sliceWidth,
-          CANVAS_HEIGHT, // Source vertical slice
+          pixelHeight, // Source vertical slice
           x,
           destY,
           sliceWidth,
@@ -147,13 +170,14 @@ export default function BavetWaveText({
         );
       }
 
-      time += speed;
+      time += radPerSec * dt;
       animRef.current = requestAnimationFrame(renderWave);
     }
 
     const startLoop = () => {
       if (!isVisible && animRef.current === null) {
         isVisible = true;
+        lastTime = 0;
         animRef.current = requestAnimationFrame(renderWave);
       }
     };

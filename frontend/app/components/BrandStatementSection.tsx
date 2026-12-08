@@ -174,7 +174,7 @@ export default function BrandStatementSection({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let lastTime = performance.now();
+    let lastTime = 0;
 
     // Track size and DPR to avoid layout thrashing in render loop
     const sizeRef = {
@@ -183,8 +183,9 @@ export default function BrandStatementSection({
       dpr: 1,
     };
 
-    // Responsive line count: 84 lines on desktop, 44 on mobile for dense energetic burst
-    const lineCount = window.innerWidth < 768 ? 44 : 84;
+    // Responsive line count: 84 lines on desktop, 26 on mobile for crisp burst without iOS CoreGraphics bottleneck
+    const isMobile = window.innerWidth < 768;
+    const lineCount = isMobile ? 26 : 84;
 
     const createRay = (startProgress?: number): RayLine => {
       const maxTravel =
@@ -221,7 +222,8 @@ export default function BrandStatementSection({
 
     const updateSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mobile = window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
 
@@ -244,7 +246,11 @@ export default function BrandStatementSection({
 
     // Animation render loop
     const render = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      // Cap mobile ProMotion (120Hz) canvas repaints to ~60fps
+      if (isMobile && lastTime && now - lastTime < 15) {
+        return;
+      }
+      const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
       lastTime = now;
 
       const { width, height, dpr } = sizeRef;
@@ -267,6 +273,7 @@ export default function BrandStatementSection({
       // Clearance ellipse around text bounds so lines emerge from behind the text
       const wRadius = Math.min(width * 0.30, 260);
       const hRadius = Math.min(height * 0.20, 115);
+      ctx.lineCap = "round";
 
       // Render all active radiating lines
       for (let i = 0; i < rays.length; i++) {
@@ -331,7 +338,6 @@ export default function BrandStatementSection({
           ctx.lineTo(x2, y2);
           ctx.strokeStyle = `rgba(195, 49, 48, ${alpha})`;
           ctx.lineWidth = ray.width;
-          ctx.lineCap = "round";
           ctx.stroke();
         }
       }
@@ -375,9 +381,10 @@ export default function BrandStatementSection({
     mouseState.current.isHovered = false;
   }, []);
 
-  // Smooth lerp frame loop for 3D perspective orientation
+  // Smooth lerp frame loop for 3D perspective orientation (desktop/fine-pointer only)
   useEffect(() => {
     if (prefersReducedMotion) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
 
@@ -430,17 +437,11 @@ export default function BrandStatementSection({
       {/* ========================================================= */}
       <div
         className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0 flex items-center justify-center opacity-[0.045]"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
-        }}
       >
         <div className="w-[160vw] -rotate-[7deg] flex flex-col gap-6 sm:gap-10">
           {/* Row 1: Leftward Infinite Scroll */}
           <div
-            className="animate-marquee-left whitespace-nowrap flex items-center"
+            className="animate-marquee-left whitespace-nowrap flex items-center will-change-transform"
             style={{ animationPlayState: isVisible ? "running" : "paused" }}
           >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
@@ -459,7 +460,7 @@ export default function BrandStatementSection({
 
           {/* Row 2: Rightward Infinite Scroll */}
           <div
-            className="animate-marquee-right whitespace-nowrap flex items-center"
+            className="animate-marquee-right whitespace-nowrap flex items-center will-change-transform"
             style={{ animationPlayState: isVisible ? "running" : "paused" }}
           >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
@@ -478,7 +479,7 @@ export default function BrandStatementSection({
 
           {/* Row 3: Leftward Infinite Scroll */}
           <div
-            className="animate-marquee-left whitespace-nowrap flex items-center"
+            className="animate-marquee-left whitespace-nowrap flex items-center will-change-transform"
             style={{ animationPlayState: isVisible ? "running" : "paused" }}
           >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
@@ -502,12 +503,6 @@ export default function BrandStatementSection({
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none select-none z-[1]"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
-        }}
         aria-hidden="true"
       />
 

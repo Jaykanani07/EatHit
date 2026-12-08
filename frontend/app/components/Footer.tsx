@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
@@ -56,7 +57,7 @@ function ColumnHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Stamp() {
+function Stamp({ active }: { active: boolean }) {
   return (
     <div
       aria-hidden="true"
@@ -68,8 +69,11 @@ function Stamp() {
         </defs>
         <circle cx="75" cy="75" r="72" fill="#F2F0E6" stroke="#C33130" strokeWidth="3" />
         <circle cx="75" cy="75" r="42" fill="none" stroke="#C33130" strokeWidth="1.5" />
-        {/* Only the lettering ring turns, like a stamp being pressed */}
-        <g className="origin-center animate-circle-spin motion-reduce:animate-none">
+        {/* Only the lettering ring turns, like a stamp being pressed; paused offscreen */}
+        <g
+          className="origin-center animate-circle-spin motion-reduce:animate-none"
+          style={{ animationPlayState: active ? "running" : "paused" }}
+        >
           <text
             fill="#C33130"
             fontSize="16"
@@ -94,18 +98,29 @@ function Stamp() {
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <footer
+      ref={footerRef}
       id="site-footer"
-      className="relative z-10 bg-[#F2F0E6] text-[#2B1810] [clip-path:inset(-60px_0_0_0)]"
+      className="relative z-10 overflow-x-clip bg-[#F2F0E6] text-[#2B1810]"
     >
       {/* Torn parchment edge tearing up out of the section above */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 46"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 top-px h-[clamp(26px,3.4vw,48px)] w-full -translate-y-full drop-shadow-[0_-3px_2px_rgba(70,6,6,0.25)]"
+        className="pointer-events-none absolute inset-x-0 top-px h-[clamp(26px,3.4vw,48px)] w-full -translate-y-full"
       >
         <path d={TORN_BACK} fill="#E2D9C6" />
         <path d={TORN_FRONT} fill="#F2F0E6" />
@@ -124,7 +139,7 @@ export default function Footer() {
 
         {/* Back-of-pack label */}
         <div className="relative grid grid-cols-1 border-[3px] border-brand-dark md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr]">
-          <Stamp />
+          <Stamp active={visible} />
 
           {/* Made by */}
           <div className="px-6 pb-9 sm:px-9 sm:pb-11">

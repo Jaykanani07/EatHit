@@ -499,13 +499,18 @@ export default function ShareTheCrunchSection() {
                     damping: 18,
                     mass: 0.8,
                   }}
-                  style={{
-                    filter: isHovered
-                      ? "drop-shadow(0 25px 35px rgba(74, 45, 35, 0.32))"
-                      : "drop-shadow(0 14px 24px rgba(74, 45, 35, 0.16))",
-                  }}
-                  className="relative w-full h-full rounded-full cursor-pointer transition-shadow duration-300"
+                  className="relative w-full h-full rounded-full cursor-pointer"
                 >
+                  {/* Soft circular plate shadow (radial gradient avoids iOS WebKit drop-shadow re-rasterization per scroll frame) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[5%] translate-y-[7%] rounded-full transition-opacity duration-300"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(74, 45, 35, 0.34) 40%, rgba(74, 45, 35, 0.14) 58%, transparent 73%)",
+                      opacity: isHovered ? 1 : 0.72,
+                    }}
+                  />
                   {/* 100% Real Photographic Khakhra on Plate Asset (Clean transparent PNG) */}
                   <Image
                     src={plate.image}

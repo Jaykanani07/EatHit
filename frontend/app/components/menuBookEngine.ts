@@ -54,6 +54,11 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   let W = 0;
   let H = 0;
   let single = false;
+  // Phones turn pages bottom/top. The fold maths stays as it is, in a transposed space:
+  // W is the length along the turn, H the length across it.
+  let vertical = false;
+  let PW = 0; // real page width on screen
+  let PH = 0; // real page height on screen
   let pos = 0; // a spread number on wide screens, a page number on phones
   let turn: Turn | null = null;
   let raf = 0;
@@ -90,31 +95,33 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   }
 
   function place(layer: HTMLElement, x: number) {
-    layer.style.width = `${W}px`;
-    layer.style.height = `${H}px`;
+    layer.style.width = `${PW}px`;
+    layer.style.height = `${PH}px`;
     layer.style.left = `${x}px`;
   }
 
   // leather cover, ribbon and the stack of paper on each side
   function chrome(s: number) {
-    const pad = Math.round(W * 0.045);
-    const width = single ? W : 2 * W;
+    const pad = Math.round(PW * 0.045);
+    const width = single ? PW : 2 * PW;
     Object.assign(ground.style, {
-      left: `${-pad}px`, top: `${-pad}px`, width: `${width + 2 * pad}px`, height: `${H + 2 * pad}px`,
+      left: `${-pad}px`, top: `${-pad}px`, width: `${width + 2 * pad}px`, height: `${PH + 2 * pad}px`,
     });
-    ribbon.style.left = `${spine() + W * 0.28}px`;
-    ribbon.style.top = `${H - 20}px`;
+    ribbon.style.left = `${spine() + PW * 0.28}px`;
+    ribbon.style.top = `${PH - 20}px`;
     edgeLeft.style.display = !single && s > 0 ? "block" : "none";
     edgeLeft.style.left = "-7px";
     edgeRight.style.display = s < maxPos() ? "block" : "none";
-    edgeRight.style.left = `${spine() + W - 2}px`;
+    edgeRight.style.left = vertical ? "" : `${spine() + PW - 2}px`;
   }
 
   // subtle center crease down the book spine
   function drawBinding() {
-    binding.setAttribute("height", String(H));
+    binding.setAttribute("height", String(PH));
     binding.innerHTML =
-      `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none">` +
+      `<g transform="${vertical
+        ? `matrix(0 ${PW / PAGE_H} ${PW / PAGE_H} 0 0 0)`
+        : `translate(${spine()} 0) scale(${PW / PAGE_W})`}" fill="none">` +
       `<line x1="0" y1="0" x2="0" y2="${PAGE_H}" stroke="rgba(68, 36, 16, 0.35)" stroke-width="1.5" />` +
       `<line x1="-1.5" y1="0" x2="-1.5" y2="${PAGE_H}" stroke="rgba(90, 52, 24, 0.12)" stroke-width="1" />` +
       `<line x1="1.5" y1="0" x2="1.5" y2="${PAGE_H}" stroke="rgba(255, 250, 240, 0.45)" stroke-width="1" />` +
@@ -125,6 +132,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     turn = null;
     fill(front, null);
     fill(flap, null);
+    flap.style.willChange = "";
     fill(under, null);
     flapWrap.style.display = "none";
     fill(baseLeft, null);
@@ -168,8 +176,9 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     }
     fill(under, shadeUnder);
     flap.appendChild(shadeFlap);
-    flap.style.width = `${W}px`;
-    flap.style.height = `${H}px`;
+    flap.style.width = `${PW}px`;
+    flap.style.height = `${PH}px`;
+    flap.style.willChange = "transform";
     binding.style.display = "none";
 
     const x = single && dir < 0 ? -W : W - 0.5;
@@ -178,6 +187,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       P: { x, y: cy }, V: { x: 0, y: 0 }, target: { x, y: cy },
     };
     turn = started;
+    chrome(single ? pos : Math.min(pos, to));
     draw();
     return started;
   }
@@ -202,11 +212,15 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   const polygon = (poly: Point[], mirror: boolean) =>
     poly.length < 3
       ? "polygon(0 0,0 0,0 0)"
-      : `polygon(${poly.map((p) => `${(mirror ? W - p.x : p.x).toFixed(2)}px ${p.y.toFixed(2)}px`).join(",")})`;
+      : `polygon(${poly.map((p) => {
+          const x = (mirror ? W - p.x : p.x).toFixed(2);
+          const y = p.y.toFixed(2);
+          return vertical ? `${y}px ${x}px` : `${x}px ${y}px`;
+        }).join(",")})`;
 
   // a gradient whose stops are measured in pixels from the fold line, along normal n
   function shade(m: Point, n: Point, stops: [number, string][]) {
-    const angle = Math.atan2(n.x, -n.y);
+    const angle = vertical ? Math.atan2(n.y, -n.x) : Math.atan2(n.x, -n.y);
     const length = Math.abs(W * n.x) + Math.abs(H * n.y);
     const at = length / 2 + (m.x - W / 2) * n.x + (m.y - H / 2) * n.y;
     const list = stops.map(([offset, color]) => `rgba(${color}) ${(at + offset).toFixed(1)}px`);
@@ -215,7 +229,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
 
   function draw() {
     if (!turn) return;
-    const { P, cy, dir, from, to } = turn;
+    const { P, cy, dir } = turn;
     const mirrored = !single && dir < 0;
     const corner = { x: W, y: cy };
     let dx = corner.x - P.x;
@@ -244,7 +258,8 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     const o = T(0, 0);
     const a = T(1, 0);
     const b = T(0, 1);
-    const matrix = [a.x - o.x, a.y - o.y, b.x - o.x, b.y - o.y, o.x, o.y];
+    const m = [a.x - o.x, a.y - o.y, b.x - o.x, b.y - o.y, o.x, o.y];
+    const matrix = vertical ? [m[3], m[2], m[1], m[0], m[5], m[4]] : m;
     flap.style.transform = `matrix(${matrix.map((v) => v.toFixed(5)).join(",")})`;
     flap.style.clipPath = polygon(lifted, !mirrored);
     flapWrap.style.display = d > 1 ? "block" : "none";
@@ -268,7 +283,6 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
         [wide * 1.5, "60,36,14,0"],
       ],
     );
-    chrome(single ? from : Math.min(from, to));
   }
 
   // keeps the paper from stretching or tearing away from the spine
@@ -352,8 +366,14 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
 
   function local(e: PointerEvent) {
     const r = book.getBoundingClientRect();
-    return { x: e.clientX - r.left - spine(), y: e.clientY - r.top };
+    return vertical
+      ? { x: e.clientY - r.top, y: e.clientX - r.left }
+      : { x: e.clientX - r.left - spine(), y: e.clientY - r.top };
   }
+
+  // finger position along the turn, and across it
+  const along = (e: PointerEvent) => (vertical ? e.clientY : e.clientX);
+  const across = (e: PointerEvent) => (vertical ? e.clientX : e.clientY);
 
   function onDown(e: PointerEvent) {
     if ((e.target as Element).closest("button, a") || e.button > 0) return;
@@ -363,10 +383,10 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
 
     if (single) {
       // Wait for swipe direction (or tap on pointerup) before starting the turn
-      // so swiping left/right works from anywhere on the mobile page.
+      // so swiping along the turn axis works from anywhere on the mobile page.
       grab = {
-        id: e.pointerId, x: e.clientX, y: e.clientY, sx: W,
-        moved: 0, lastX: e.clientX, at: performance.now(), vx: 0,
+        id: e.pointerId, x: along(e), y: across(e), sx: W,
+        moved: 0, lastX: along(e), at: performance.now(), vx: 0,
         cy, tapDir,
       };
       book.setPointerCapture(e.pointerId);
@@ -381,8 +401,8 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     const active = peeking ?? begin(to, cy);
     active.mode = "drag";
     grab = {
-      id: e.pointerId, x: e.clientX, y: e.clientY, sx: Math.abs(p.x),
-      moved: 0, lastX: e.clientX, at: performance.now(), vx: 0,
+      id: e.pointerId, x: along(e), y: across(e), sx: Math.abs(p.x),
+      moved: 0, lastX: along(e), at: performance.now(), vx: 0,
       cy, tapDir,
     };
     book.setPointerCapture(e.pointerId);
@@ -397,12 +417,12 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       return;
     }
     if (e.pointerId !== grab.id) return;
-    const dx = e.clientX - grab.x;
-    const dy = e.clientY - grab.y;
+    const dx = along(e) - grab.x;
+    const dy = across(e) - grab.y;
     grab.moved = Math.max(grab.moved, Math.hypot(dx, dy));
     const now = performance.now();
-    grab.vx = ((e.clientX - grab.lastX) / Math.max(1, now - grab.at)) * 1000;
-    grab.lastX = e.clientX;
+    grab.vx = ((along(e) - grab.lastX) / Math.max(1, now - grab.at)) * 1000;
+    grab.lastX = along(e);
     grab.at = now;
 
     if (single && !turn) {
@@ -499,20 +519,26 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   function layout() {
     // one page on phones and upright tablets, where two pages would be too small to read
     const phone = window.innerWidth <= PHONE || window.innerHeight > window.innerWidth;
-    const size = `${stage.clientWidth}x${stage.clientHeight}x${phone}`;
+    const narrow = window.innerWidth <= PHONE;
+    const size = `${stage.clientWidth}x${stage.clientHeight}x${phone}x${narrow}`;
     if (size === shape) return;
     shape = size;
-    const pageIndex = W ? (single ? pos : 2 * pos) : 0;
+    const pageIndex = PW ? (single ? pos : 2 * pos) : 0;
     flush();
     single = phone;
+    vertical = narrow; // phones only, not upright tablets or desktop
     const room = stage.clientHeight - 40;
     const widest = single ? stage.clientWidth - 44 : (stage.clientWidth - 200) / 2;
-    W = Math.floor(Math.max(150, Math.min(widest, (room * PAGE_W) / PAGE_H, 760)));
-    H = Math.round((W * PAGE_H) / PAGE_W);
+    PW = Math.floor(Math.max(150, Math.min(widest, (room * PAGE_W) / PAGE_H, 760)));
+    PH = Math.round((PW * PAGE_H) / PAGE_W);
+    W = vertical ? PH : PW;
+    H = vertical ? PW : PH;
     pos = pageToPos(pageIndex);
-    book.style.width = `${single ? W : 2 * W}px`;
-    book.style.height = `${H}px`;
-    book.style.setProperty("--s", String(W / PAGE_W));
+    book.style.width = `${single ? PW : 2 * PW}px`;
+    book.style.height = `${PH}px`;
+    book.style.setProperty("--s", String(PW / PAGE_W));
+    book.style.touchAction = vertical ? "none" : "";
+    book.toggleAttribute("data-vertical", vertical);
     drawBinding();
     rest();
   }
