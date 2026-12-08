@@ -8,6 +8,7 @@
   height: calc(100svh - 144px);
   min-height: 420px;
 }
+
 /* a phone held sideways: fit the book to the short screen */
 @media (max-height: 500px) {
   .stage {
@@ -23,8 +24,14 @@
   cursor: grab;
   visibility: hidden;
 }
-.ready { visibility: visible; }
-.dragging { cursor: grabbing; }
+
+.ready {
+  visibility: visible;
+}
+
+.dragging {
+  cursor: grabbing;
+}
 
 .layer {
   position: absolute;
@@ -33,12 +40,14 @@
   overflow: hidden;
   transform-origin: 0 0;
 }
+
 .flapWrap {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
 }
+
 .shade {
   position: absolute;
   inset: 0;
@@ -53,6 +62,7 @@
   box-shadow: 0 38px 60px -16px rgba(70, 30, 10, 0.55), 0 10px 22px rgba(70, 30, 10, 0.25),
     inset 0 1px 1px rgba(255, 220, 190, 0.4);
 }
+
 .ground::after {
   content: "";
   position: absolute;
@@ -60,6 +70,7 @@
   border-radius: 13px;
   border: 1.5px dashed rgba(244, 205, 140, 0.65);
 }
+
 .ribbon {
   position: absolute;
   width: 20px;
@@ -67,6 +78,7 @@
   background: linear-gradient(90deg, #d79a2b, #f2c45a 50%, #c98a1f);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }
+
 .edge {
   position: absolute;
   top: 4px;
@@ -74,6 +86,7 @@
   width: 9px;
   background: repeating-linear-gradient(90deg, #fff9ee 0 2px, #d3c0a0 2px 3px);
 }
+
 .binding {
   position: absolute;
   top: 0;
@@ -91,6 +104,7 @@
   inset: 0;
   overflow: hidden;
 }
+
 .in {
   position: absolute;
   top: 0;
@@ -115,12 +129,14 @@
   z-index: 5;
   pointer-events: none;
 }
+
 .left .in::before {
   right: 0;
   background:
     radial-gradient(circle, #4a2e22 0 4.5px, rgba(74, 46, 34, 0.25) 5.5px, transparent 6.5px) right 9px top 0 / 14px 33.333px repeat-y,
     linear-gradient(to left, rgba(90, 52, 24, 0.24), rgba(90, 52, 24, 0.05) 50%, transparent);
 }
+
 .right .in::before {
   left: 0;
   background:
@@ -133,6 +149,7 @@
   inset: 0;
   background: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(120, 150, 180, 0.22) 27px 28px) 0 12px;
 }
+
 .grid {
   position: absolute;
   inset: 0;
@@ -146,6 +163,7 @@
   font-family: var(--font-caveat), cursive;
   font-weight: 700;
 }
+
 .display {
   margin: 0;
   font-weight: 400;
@@ -167,18 +185,24 @@
   font-weight: 600;
   color: #6b5545;
 }
+
 .band b {
   font-family: var(--font-bebas), Impact, sans-serif;
   font-weight: 400;
   font-size: 34px;
   color: #2b1b12;
 }
-.bandEnd { justify-content: flex-end; }
+
+.bandEnd {
+  justify-content: flex-end;
+}
+
 .body {
   position: absolute;
   inset: 92px 40px 40px 50px;
   z-index: 2;
 }
+
 .folio {
   position: absolute;
   bottom: 14px;
@@ -190,6 +214,7 @@
   font-size: 19px;
   color: #8a7260;
 }
+
 .centre {
   position: absolute;
   inset: 0;
@@ -212,15 +237,18 @@
   background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.45) 0 6px, transparent 6px 12px), #f4c987;
   box-shadow: 0 1px 2px rgba(60, 30, 10, 0.18);
 }
+
 .blob {
   position: absolute;
   border-radius: 46% 54% 60% 40% / 52% 44% 56% 48%;
 }
+
 /* .in keeps these above Tailwind's image reset */
 .in .loose {
   position: absolute;
   max-width: none;
 }
+
 .in .pouch {
   position: absolute;
   left: 66px;
@@ -231,6 +259,7 @@
   transform: rotate(-5deg);
   filter: drop-shadow(0 18px 16px rgba(70, 35, 10, 0.34));
 }
+
 .in .disc {
   position: absolute;
   right: 30px;
@@ -240,6 +269,7 @@
   z-index: 3;
   filter: drop-shadow(0 12px 12px rgba(70, 35, 10, 0.32));
 }
+
 .in .doodle {
   position: absolute;
   z-index: 2;
@@ -248,11 +278,13 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 .items {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .items li {
   display: flex;
   align-items: center;
@@ -261,6 +293,7 @@
   font-weight: 600;
   font-size: 15px;
 }
+
 .sticky {
   position: absolute;
   right: 26px;
@@ -285,54 +318,32 @@
   text-align: left;
   cursor: pointer;
 }
+
 .toc i {
   width: 12px;
   height: 12px;
   border-radius: 50%;
   align-self: center;
 }
+
 .toc b {
   font-weight: 400;
   font-size: 30px;
   line-height: 1;
   text-transform: uppercase;
 }
+
 .toc span {
   flex: 1;
   border-bottom: 2px dotted #c3ae88;
 }
+
 .toc em {
   font-style: normal;
   font-family: var(--font-caveat), cursive;
   font-size: 24px;
 }
-.toc:hover b { color: #c33130; }
 
-.tabs {
-  position: absolute;
-  top: 24px;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.tab {
-  min-width: 66px;
-  padding: 11px 12px 11px 10px;
-  border-radius: 0 12px 12px 0;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff8ea;
-  cursor: pointer;
-  box-shadow: 0 3px 8px rgba(70, 30, 10, 0.3);
-  transition: transform 0.2s;
-}
-.tab:hover,
-.tab[aria-current="true"] {
-  transform: translateX(9px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tab { transition: none; }
-}
+.toc:hover b {
+  color: #c33130;
+}

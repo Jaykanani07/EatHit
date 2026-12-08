@@ -145,7 +145,6 @@ export default function MenuBook({ products }: { products: Product[] }) {
         flap: part("flap"),
         flapWrap: part("flapWrap"),
         binding: part<SVGSVGElement>("binding"),
-        tabs: part("tabs"),
         shadeUnder: part("shadeUnder"),
         shadeFlap: part("shadeFlap"),
         blank: part("blank"),
@@ -170,13 +169,6 @@ export default function MenuBook({ products }: { products: Product[] }) {
           <div data-part="flap" className={styles.layer} />
         </div>
         <svg data-part="binding" aria-hidden="true" className={styles.binding} />
-        <div data-part="tabs" className={styles.tabs}>
-          {products.map((p) => (
-            <button key={p.id} type="button" data-go={p.id} className={styles.tab} style={{ background: p.color }}>
-              {p.name}
-            </button>
-          ))}
-        </div>
 
         {/* Spare pieces the page-turn borrows */}
         <div hidden>

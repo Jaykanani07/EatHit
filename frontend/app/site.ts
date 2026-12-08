@@ -18,6 +18,7 @@ export const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "EatHit";
+export const SITE_TITLE = "EatHit: The Flavour You Have Never Tasted";
 export const LEGAL_NAME = "EatHit Foods";
 export const SITE_TAGLINE = "The Crunch of India";
 export const SITE_DESCRIPTION =
@@ -34,7 +35,7 @@ export const jsonLd = (data: object) => ({
 /** Per-page metadata: its own title, description, canonical address and share-card text. */
 export function pageMeta({ title, description, path }: { title: string; description: string; path: string }) {
   return {
-    title,
+    title: { absolute: SITE_TITLE },
     description,
     alternates: { canonical: path },
     openGraph: { type: "website" as const, siteName: SITE_NAME, locale: "en_US", url: path, title: `${title} | ${SITE_NAME}`, description },

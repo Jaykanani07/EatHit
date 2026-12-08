@@ -5,6 +5,7 @@ import {
   IS_LIVE,
   SITE_URL,
   SITE_NAME,
+  SITE_TITLE,
   LEGAL_NAME,
   SITE_TAGLINE,
   SITE_DESCRIPTION,
@@ -41,11 +42,16 @@ const bebasNeue = Bebas_Neue({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "EatHit Lite — Roasted Gujarati Khakhra | The Crunch of India",
+    default: SITE_TITLE,
     template: "%s | EatHit Khakhra",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  icons: {
+    icon: "/images/eathit-icon.png",
+    shortcut: "/images/eathit-icon.png",
+    apple: "/images/eathit-icon.png",
+  },
   keywords: [
     "khakhra",
     "EatHit",
@@ -69,21 +75,21 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_US",
-    title: "EatHit Lite — Roasted Gujarati Khakhra",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "EatHit Lite — Roasted Gujarati Khakhra",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   // Demo deployments (no NEXT_PUBLIC_SITE_URL) are hidden from search results.
   robots: IS_LIVE
     ? {
-        index: true,
-        follow: true,
-        googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-      }
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    }
     : { index: false, follow: false },
   formatDetection: { telephone: false, email: false, address: false },
 };

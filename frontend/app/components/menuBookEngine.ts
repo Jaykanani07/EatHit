@@ -30,7 +30,6 @@ export type MenuBookParts = {
   flap: HTMLElement;
   flapWrap: HTMLElement;
   binding: SVGSVGElement;
-  tabs: HTMLElement;
   shadeUnder: HTMLElement;
   shadeFlap: HTMLElement;
   blank: HTMLElement;
@@ -45,7 +44,7 @@ const PHONE = 760;
 export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, productIds: string[]) {
   const {
     stage, book, store, ground, ribbon, edgeLeft, edgeRight, baseLeft, baseRight,
-    under, front, flap, flapWrap, binding, tabs, shadeUnder, shadeFlap, blank,
+    under, front, flap, flapWrap, binding, shadeUnder, shadeFlap, blank,
   } = parts;
 
   const pages = Array.from(store.querySelectorAll<HTMLElement>("[data-page]"));
@@ -131,14 +130,6 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none" stroke-linecap="round">${coils}</g>`;
   }
 
-  function markTab() {
-    const i = single ? pos : 2 * pos;
-    const current = productIds[Math.floor((i - 2) / 2)];
-    tabs.querySelectorAll<HTMLElement>("[data-go]").forEach((tab) => {
-      tab.setAttribute("aria-current", String(tab.dataset.go === current));
-    });
-  }
-
   function rest() {
     turn = null;
     fill(front, null);
@@ -157,7 +148,6 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       place(baseRight, W);
     }
     chrome(pos);
-    markTab();
   }
 
   /* ---- folding ----------------------------------------------------------- */
@@ -489,7 +479,6 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     const pageIndex = W ? (single ? pos : 2 * pos) : 0;
     flush();
     single = phone;
-    tabs.style.display = single ? "none" : "flex";
     const room = stage.clientHeight - 40;
     const widest = single ? stage.clientWidth - 44 : (stage.clientWidth - 200) / 2;
     W = Math.floor(Math.max(150, Math.min(widest, (room * PAGE_W) / PAGE_H, 760)));
@@ -498,7 +487,6 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     book.style.width = `${single ? W : 2 * W}px`;
     book.style.height = `${H}px`;
     book.style.setProperty("--s", String(W / PAGE_W));
-    tabs.style.left = `${2 * W + Math.round(W * 0.045) - 2}px`;
     drawBinding();
     rest();
   }
