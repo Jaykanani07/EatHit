@@ -166,7 +166,13 @@ export default function ShareTheCrunchSection() {
   const headlineY = useTransform(
     scrollYProgress,
     [0.18, 0.26, 0.72, 0.80],
-    prefersReducedMotion ? ["-4.5vh", "-4.5vh", "-4.5vh", "-4.5vh"] : ["-1vh", "-4.5vh", "-4.5vh", "-4.5vh"]
+    isMobile
+      ? prefersReducedMotion
+        ? ["-7.5vh", "-7.5vh", "-7.5vh", "-7.5vh"]
+        : ["-3vh", "-7.5vh", "-7.5vh", "-7.5vh"]
+      : prefersReducedMotion
+        ? ["-4.5vh", "-4.5vh", "-4.5vh", "-4.5vh"]
+        : ["-1vh", "-4.5vh", "-4.5vh", "-4.5vh"]
   );
   const headlineDisplay = useTransform(scrollYProgress, (v) =>
     v >= 0.18 && v <= 0.82 ? "flex" : "none"
@@ -186,7 +192,13 @@ export default function ShareTheCrunchSection() {
   const ctaY = useTransform(
     scrollYProgress,
     [0.76, 0.84, 1.0],
-    prefersReducedMotion ? ["-4.5vh", "-4.5vh", "-4.5vh"] : ["-1vh", "-4.5vh", "-4.5vh"]
+    isMobile
+      ? prefersReducedMotion
+        ? ["-7.5vh", "-7.5vh", "-7.5vh"]
+        : ["-3vh", "-7.5vh", "-7.5vh"]
+      : prefersReducedMotion
+        ? ["-4.5vh", "-4.5vh", "-4.5vh"]
+        : ["-1vh", "-4.5vh", "-4.5vh"]
   );
   const ctaDisplay = useTransform(scrollYProgress, (v) => (v >= 0.74 ? "flex" : "none"));
 
@@ -200,17 +212,17 @@ export default function ShareTheCrunchSection() {
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["-34vw", "-28vw", "-24vw", "-26vw", "-32vw"]
-      : isTablet
-        ? ["-38vw", "-32vw", "-28vw", "-30vw", "-36vw"]
-        : ["-45vw", "-37vw", "-32vw", "-35vw", "-41vw"]
+        ? ["-34vw", "-27vw", "-25vw", "-26vw", "-30vw"]
+        : isTablet
+          ? ["-38vw", "-32vw", "-28vw", "-30vw", "-36vw"]
+          : ["-45vw", "-37vw", "-32vw", "-35vw", "-41vw"]
   );
   const plate1Y = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["-16vh", "-26vh", "-22vh", "-26vh", "-28vh"]
-      : ["-12vh", "-25vh", "-21vh", "-26vh", "-29vh"]
+        ? ["-22vh", "-29vh", "-28vh", "-29vh", "-29vh"]
+        : ["-12vh", "-25vh", "-21vh", "-26vh", "-29vh"]
   );
   const plate1Rotate = useTransform(
     scrollYProgress,
@@ -233,17 +245,17 @@ export default function ShareTheCrunchSection() {
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["36vw", "30vw", "26vw", "29vw", "35vw"]
-      : isTablet
-        ? ["40vw", "34vw", "30vw", "33vw", "38vw"]
-        : ["46vw", "37vw", "32vw", "36vw", "42vw"]
+        ? ["34vw", "27vw", "25vw", "27vw", "30vw"]
+        : isTablet
+          ? ["40vw", "34vw", "30vw", "33vw", "38vw"]
+          : ["46vw", "37vw", "32vw", "36vw", "42vw"]
   );
   const plate2Y = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["-27vh", "-26vh", "-23vh", "-25vh", "-28vh"]
-      : ["-31vh", "-28vh", "-25vh", "-27vh", "-29vh"]
+        ? ["-30vh", "-29vh", "-28vh", "-29vh", "-29vh"]
+        : ["-31vh", "-28vh", "-25vh", "-27vh", "-29vh"]
   );
   const plate2Rotate = useTransform(
     scrollYProgress,
@@ -266,17 +278,17 @@ export default function ShareTheCrunchSection() {
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["38vw", "32vw", "28vw", "28vw", "33vw"]
-      : isTablet
-        ? ["42vw", "37vw", "33vw", "32vw", "37vw"]
-        : ["48vw", "40vw", "36vw", "35vw", "40vw"]
+        ? ["36vw", "30vw", "27vw", "27vw", "31vw"]
+        : isTablet
+          ? ["42vw", "37vw", "33vw", "32vw", "37vw"]
+          : ["48vw", "40vw", "36vw", "35vw", "40vw"]
   );
   const plate3Y = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["13vh", "14vh", "17vh", "21vh", "22vh"]
-      : ["15vh", "16vh", "20vh", "25vh", "22vh"]
+        ? ["14vh", "15vh", "15vh", "16vh", "15vh"]
+        : ["15vh", "16vh", "20vh", "25vh", "22vh"]
   );
   const plate3Rotate = useTransform(
     scrollYProgress,
@@ -295,22 +307,22 @@ export default function ShareTheCrunchSection() {
   );
 
   // Plate 4: Lasan Khakhra (Bottom-Center / Lower-Right)
-  // Glides smoothly up from 42vh to 26vh as user scrolls to the bottom
+  // Glides smoothly up on desktop; stays tucked at bottom-center apex on mobile to avoid overlapping side plates
   const plate4X = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["10vw", "6vw", "2vw", "-2vw", "0vw"]
-      : isTablet
-        ? ["10vw", "6vw", "3vw", "-2vw", "0vw"]
-        : ["12vw", "8vw", "4vw", "-2vw", "0vw"]
+        ? ["8vw", "4vw", "0vw", "-2vw", "0vw"]
+        : isTablet
+          ? ["10vw", "6vw", "3vw", "-2vw", "0vw"]
+          : ["12vw", "8vw", "4vw", "-2vw", "0vw"]
   );
   const plate4Y = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["46vh", "42vh", "38vh", "40vh", "26vh"]
-      : ["52vh", "46vh", "40vh", "42vh", "26vh"]
+        ? ["44vh", "38vh", "36vh", "36vh", "34vh"]
+        : ["52vh", "46vh", "40vh", "42vh", "26vh"]
   );
   const plate4Rotate = useTransform(
     scrollYProgress,
@@ -333,17 +345,17 @@ export default function ShareTheCrunchSection() {
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["-36vw", "-30vw", "-26vw", "-24vw", "-30vw"]
-      : isTablet
-        ? ["-40vw", "-34vw", "-29vw", "-27vw", "-34vw"]
-        : ["-45vw", "-37vw", "-32vw", "-30vw", "-37vw"]
+        ? ["-34vw", "-29vw", "-26vw", "-26vw", "-30vw"]
+        : isTablet
+          ? ["-40vw", "-34vw", "-29vw", "-27vw", "-34vw"]
+          : ["-45vw", "-37vw", "-32vw", "-30vw", "-37vw"]
   );
   const plate5Y = useTransform(
     scrollYProgress,
     [0, 0.25, 0.5, 0.75, 1],
     isMobile
-      ? ["26vh", "20vh", "16vh", "22vh", "22vh"]
-      : ["30vh", "22vh", "17vh", "25vh", "22vh"]
+        ? ["20vh", "16vh", "15vh", "16vh", "15vh"]
+        : ["30vh", "22vh", "17vh", "25vh", "22vh"]
   );
   const plate5Rotate = useTransform(
     scrollYProgress,
@@ -460,9 +472,8 @@ export default function ShareTheCrunchSection() {
                 opacity: transforms.opacity,
                 willChange: "transform, opacity",
               }}
-              className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto select-none ${
-                isHovered ? "z-[35]" : "z-[20]"
-              }`}
+              className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto select-none ${isHovered ? "z-[35]" : "z-[20]"
+                }`}
               onMouseEnter={() => setHoveredPlateIndex(index)}
               onMouseLeave={() => setHoveredPlateIndex(null)}
               onClick={() =>
@@ -473,11 +484,9 @@ export default function ShareTheCrunchSection() {
               <motion.div
                 style={{
                   rotate: transforms.rotate,
-                  width: "clamp(230px, 24vw, 390px)",
-                  height: "clamp(230px, 24vw, 390px)",
                   willChange: "transform",
                 }}
-                className="relative block rounded-full select-none"
+                className="relative block rounded-full select-none w-[clamp(180px,48vw,220px)] h-[clamp(180px,48vw,220px)] md:w-[clamp(230px,24vw,390px)] md:h-[clamp(230px,24vw,390px)]"
               >
                 {/* Inner Plate Graphic: Interactive 90-degree rotate & 1.15x scale spring on hover/hold (Same as Bavet dishes) */}
                 <motion.div
@@ -516,7 +525,7 @@ export default function ShareTheCrunchSection() {
                     src={plate.image}
                     alt={plate.alt}
                     fill
-                    sizes="(max-width: 768px) 190px, (max-width: 1200px) 290px, 360px"
+                    sizes="(max-width: 768px) 220px, (max-width: 1200px) 290px, 360px"
                     className="object-contain pointer-events-none select-none"
                   />
                 </motion.div>
