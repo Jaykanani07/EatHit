@@ -513,7 +513,6 @@ export default function ShareTheCrunchSection() {
                     fill
                     sizes="(max-width: 768px) 190px, (max-width: 1200px) 290px, 360px"
                     className="object-contain pointer-events-none select-none"
-                    priority={index < 3}
                   />
                 </motion.div>
               </motion.div>

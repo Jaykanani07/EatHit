@@ -51,8 +51,8 @@ const OUTLINE_STYLE: React.CSSProperties = {
 /*  Item Catalog                                                              */
 /* -------------------------------------------------------------------------- */
 
-const D = (k: string) => `/images/finale/disc-${k}.webp`;
-const P = (k: string) => `/images/finale/pouch-${k}.webp`;
+const D = (k: string, depth: "far" | "mid" | "near") => `/images/finale/baked/${depth}-disc-${k}.webp`;
+const P = (k: string, depth: "far" | "mid" | "near") => `/images/finale/baked/${depth}-pouch-${k}.webp`;
 
 type ItemDef = {
   src: string;
@@ -63,36 +63,36 @@ type ItemDef = {
 
 const ITEMS: ItemDef[] = [
   /* FAR LAYER: atmospheric background — all 5 discs + 2 pouches */
-  { src: D("masala"), depth: "far", baseSize: 66 },
-  { src: D("methi"), depth: "far", baseSize: 62 },
-  { src: D("jeera"), depth: "far", baseSize: 72 },
-  { src: D("plain"), depth: "far", baseSize: 64 },
-  { src: D("lasun"), depth: "far", baseSize: 70 },
-  { src: P("masala"), isPouch: true, depth: "far", baseSize: 85 },
-  { src: P("plain"), isPouch: true, depth: "far", baseSize: 88 },
+  { src: D("masala", "far"), depth: "far", baseSize: 66 },
+  { src: D("methi", "far"), depth: "far", baseSize: 62 },
+  { src: D("jeera", "far"), depth: "far", baseSize: 72 },
+  { src: D("plain", "far"), depth: "far", baseSize: 64 },
+  { src: D("lasun", "far"), depth: "far", baseSize: 70 },
+  { src: P("masala", "far"), isPouch: true, depth: "far", baseSize: 85 },
+  { src: P("plain", "far"), isPouch: true, depth: "far", baseSize: 88 },
 
   /* MID LAYER: hero focus — EVERY DISC FLAVOUR & EVERY POUCH FLAVOUR GUARANTEED */
   // All 5 Pouches:
-  { src: P("masala"), isPouch: true, depth: "mid", baseSize: 140 },
-  { src: P("methi"), isPouch: true, depth: "mid", baseSize: 138 },
-  { src: P("plain"), isPouch: true, depth: "mid", baseSize: 136 },
-  { src: P("jeera"), isPouch: true, depth: "mid", baseSize: 138 },
-  { src: P("lasun"), isPouch: true, depth: "mid", baseSize: 136 },
+  { src: P("masala", "mid"), isPouch: true, depth: "mid", baseSize: 140 },
+  { src: P("methi", "mid"), isPouch: true, depth: "mid", baseSize: 138 },
+  { src: P("plain", "mid"), isPouch: true, depth: "mid", baseSize: 136 },
+  { src: P("jeera", "mid"), isPouch: true, depth: "mid", baseSize: 138 },
+  { src: P("lasun", "mid"), isPouch: true, depth: "mid", baseSize: 136 },
   // All 5 Discs:
-  { src: D("masala"), depth: "mid", baseSize: 126 },
-  { src: D("methi"), depth: "mid", baseSize: 128 },
-  { src: D("plain"), depth: "mid", baseSize: 116 },
-  { src: D("jeera"), depth: "mid", baseSize: 132 },
-  { src: D("lasun"), depth: "mid", baseSize: 122 },
+  { src: D("masala", "mid"), depth: "mid", baseSize: 126 },
+  { src: D("methi", "mid"), depth: "mid", baseSize: 128 },
+  { src: D("plain", "mid"), depth: "mid", baseSize: 116 },
+  { src: D("jeera", "mid"), depth: "mid", baseSize: 132 },
+  { src: D("lasun", "mid"), depth: "mid", baseSize: 122 },
   // Additional mid items for rich coverage:
-  { src: D("masala"), depth: "mid", baseSize: 122 },
-  { src: P("plain"), isPouch: true, depth: "mid", baseSize: 134 },
+  { src: D("masala", "mid"), depth: "mid", baseSize: 122 },
+  { src: P("plain", "mid"), isPouch: true, depth: "mid", baseSize: 134 },
 
   /* NEAR LAYER: foreground cinematic depth */
-  { src: D("jeera"), depth: "near", baseSize: 195 },
-  { src: P("methi"), isPouch: true, depth: "near", baseSize: 175 },
-  { src: D("masala"), depth: "near", baseSize: 185 },
-  { src: P("lasun"), isPouch: true, depth: "near", baseSize: 170 },
+  { src: D("jeera", "near"), depth: "near", baseSize: 195 },
+  { src: P("methi", "near"), isPouch: true, depth: "near", baseSize: 175 },
+  { src: D("masala", "near"), depth: "near", baseSize: 185 },
+  { src: P("lasun", "near"), isPouch: true, depth: "near", baseSize: 170 },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -398,19 +398,12 @@ export default function CrunchRainSection() {
             const isFar = item.depth === "far";
             const isPouch = item.isPouch;
             const pouchAspect = 1.35; // Authentic stand-up snack pouch aspect ratio
-            const filterClass = isFar
-              ? "blur-[1.8px] brightness-[0.88] opacity-75"
-              : isNear
-                ? "blur-[2.2px] drop-shadow-[0_20px_24px_rgba(50,4,4,0.6)]"
-                : isPouch
-                  ? "drop-shadow-[0_16px_22px_rgba(40,2,2,0.6)] drop-shadow-[0_4px_8px_rgba(40,2,2,0.35)]"
-                  : "drop-shadow-[0_12px_16px_rgba(50,4,4,0.45)]";
 
             return (
               <div
                 key={i}
                 data-fall-item=""
-                className={`absolute left-0 top-0 will-change-transform ${isNear ? "z-25" : isFar ? "z-5" : "z-10"}`}
+                className={`absolute left-0 top-0 will-change-transform ${isNear ? "z-25" : isFar ? "z-5 opacity-75" : "z-10"}`}
                 style={{
                   width: `clamp(45px, ${item.baseSize * 0.1}vw, ${item.baseSize}px)`,
                   height: isPouch
@@ -420,13 +413,15 @@ export default function CrunchRainSection() {
                 }}
               >
                 <div className="relative w-full h-full">
+                  {/* Baked 25%-padded image (150% size, -25% offset) keeps exact alignment with zero CSS blur/drop-shadow cost */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.src}
                     alt=""
                     draggable={false}
-                    className={`block w-full select-none transition-none ${isPouch ? "h-full object-fill rounded-[6px]" : "h-auto"
-                      } ${filterClass}`}
+                    className={`block max-w-none w-[150%] -ml-[25%] -mt-[25%] select-none transition-none ${
+                      isPouch ? "h-[150%] object-fill" : "h-auto"
+                    }`}
                   />
                   {/* Volumetric foil pillow sheen overlay on pouches */}
                   {isPouch && (

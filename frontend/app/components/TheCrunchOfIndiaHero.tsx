@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -282,13 +282,14 @@ export default function TheCrunchOfIndiaHero() {
   const currentIndex = SEQUENCE[currentStep];
   const prevIndex = SEQUENCE[prevStep];
 
-  // Preload all assets on mount
+  // Preload optimized disc assets on mount (pouches are already rendered)
   useEffect(() => {
     FLAVORS.forEach((f) => {
-      const img1 = new window.Image();
-      img1.src = f.packetImg;
-      const img2 = new window.Image();
-      img2.src = f.discImg;
+      const { props } = getImageProps({ src: f.discImg, alt: "", fill: true, sizes: "15vw" });
+      const img = new window.Image();
+      img.sizes = props.sizes ?? "";
+      img.srcset = props.srcSet ?? "";
+      img.src = props.src;
     });
   }, []);
 

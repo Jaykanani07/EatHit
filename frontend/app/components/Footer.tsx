@@ -217,7 +217,7 @@ export default function Footer() {
                   href="/contact"
                   className="inline-block py-1 text-brand-dark transition-colors hover:text-brand-red"
                 >
-                  Contact page
+                  Contact us
                 </Link>
               </li>
             </ul>

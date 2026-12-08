@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useCallback } from "react";
+import React, { useRef, useEffect, useCallback, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 export interface BrandStatementConfig {
@@ -72,7 +72,6 @@ function ArchedLine({ text, isTopLine }: ArchedLineProps) {
               transform: `scaleY(${scaleY}) rotate(${rotateDeg}deg)`,
               transformOrigin: isTopLine ? "center bottom" : "center top",
               display: "inline-block",
-              willChange: "transform",
             }}
           >
             {char}
@@ -106,6 +105,23 @@ function RibbonSegment({ outlineText, solidText }: RibbonSegmentProps) {
   );
 }
 
+function loopWhileVisible(el: Element, tick: (now: number) => void) {
+  let id = 0;
+  const frame = (now: number) => {
+    tick(now);
+    id = requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(([e]) => {
+    cancelAnimationFrame(id);
+    if (e.isIntersecting) id = requestAnimationFrame(frame);
+  });
+  io.observe(el);
+  return () => {
+    io.disconnect();
+    cancelAnimationFrame(id);
+  };
+}
+
 interface BrandStatementSectionProps {
   copy?: Partial<BrandStatementConfig>;
   className?: string;
@@ -124,6 +140,15 @@ export default function BrandStatementSection({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const prefersReducedMotion = useReducedMotion();
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setIsVisible(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Mouse tracking state for 3D cursor-facing tilt
   const mouseState = useRef({
@@ -144,11 +169,11 @@ export default function BrandStatementSection({
     if (prefersReducedMotion) return;
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const sectionEl = sectionRef.current;
+    if (!canvas || !sectionEl) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
     let lastTime = performance.now();
 
     // Track size and DPR to avoid layout thrashing in render loop
@@ -224,7 +249,6 @@ export default function BrandStatementSection({
 
       const { width, height, dpr } = sizeRef;
       if (width <= 0 || height <= 0) {
-        animationFrameId = requestAnimationFrame(render);
         return;
       }
 
@@ -311,14 +335,12 @@ export default function BrandStatementSection({
           ctx.stroke();
         }
       }
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const stop = loopWhileVisible(sectionEl, render);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stop();
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateSize);
     };
@@ -356,8 +378,8 @@ export default function BrandStatementSection({
   // Smooth lerp frame loop for 3D perspective orientation
   useEffect(() => {
     if (prefersReducedMotion) return;
-
-    let animId: number;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
     const update3DTilt = () => {
       const state = mouseState.current;
@@ -381,24 +403,17 @@ export default function BrandStatementSection({
           2
         )}deg) translateZ(${state.currentZ.toFixed(2)}px)`;
       }
-
-      animId = requestAnimationFrame(update3DTilt);
     };
 
-    animId = requestAnimationFrame(update3DTilt);
+    const stop = loopWhileVisible(sectionEl, update3DTilt);
 
-    const sectionEl = sectionRef.current;
-    if (sectionEl) {
-      sectionEl.addEventListener("mousemove", handleMouseMove);
-      sectionEl.addEventListener("mouseleave", handleMouseLeave);
-    }
+    sectionEl.addEventListener("mousemove", handleMouseMove);
+    sectionEl.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
-      cancelAnimationFrame(animId);
-      if (sectionEl) {
-        sectionEl.removeEventListener("mousemove", handleMouseMove);
-        sectionEl.removeEventListener("mouseleave", handleMouseLeave);
-      }
+      stop();
+      sectionEl.removeEventListener("mousemove", handleMouseMove);
+      sectionEl.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, [handleMouseMove, handleMouseLeave, prefersReducedMotion]);
 
@@ -424,7 +439,10 @@ export default function BrandStatementSection({
       >
         <div className="w-[160vw] -rotate-[7deg] flex flex-col gap-6 sm:gap-10">
           {/* Row 1: Leftward Infinite Scroll */}
-          <div className="animate-marquee-left whitespace-nowrap flex items-center">
+          <div
+            className="animate-marquee-left whitespace-nowrap flex items-center"
+            style={{ animationPlayState: isVisible ? "running" : "paused" }}
+          >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
               <RibbonSegment outlineText="MADE FOR FRIENDS" solidText="EATHIT" />
               <RibbonSegment outlineText="MADE FOR FRIENDS" solidText="EATHIT" />
@@ -440,7 +458,10 @@ export default function BrandStatementSection({
           </div>
 
           {/* Row 2: Rightward Infinite Scroll */}
-          <div className="animate-marquee-right whitespace-nowrap flex items-center">
+          <div
+            className="animate-marquee-right whitespace-nowrap flex items-center"
+            style={{ animationPlayState: isVisible ? "running" : "paused" }}
+          >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
               <RibbonSegment outlineText="THE CRUNCH OF INDIA" solidText="EATHIT" />
               <RibbonSegment outlineText="100% ROASTED" solidText="EATHIT" />
@@ -456,7 +477,10 @@ export default function BrandStatementSection({
           </div>
 
           {/* Row 3: Leftward Infinite Scroll */}
-          <div className="animate-marquee-left whitespace-nowrap flex items-center">
+          <div
+            className="animate-marquee-left whitespace-nowrap flex items-center"
+            style={{ animationPlayState: isVisible ? "running" : "paused" }}
+          >
             <div className="flex items-center gap-5 sm:gap-7 shrink-0 pr-5 sm:pr-7">
               <RibbonSegment outlineText="MADE FOR FRIENDS" solidText="EATHIT" />
               <RibbonSegment outlineText="AUTHENTIC KHAKHRA" solidText="EATHIT" />
