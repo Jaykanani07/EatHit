@@ -109,25 +109,15 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     edgeRight.style.left = `${spine() + W - 2}px`;
   }
 
-  // wire coils down the middle
+  // subtle center crease down the book spine
   function drawBinding() {
-    let coils = "";
-    for (let i = 0; i < 18; i++) {
-      const y = 16.7 + i * 33.333;
-      for (const o of [-3.4, 3.4]) {
-        const d = `M-16 ${y + o + 2} C -13 ${y + o - 9}, 13 ${y + o - 9}, 16 ${y + o + 2}`;
-        coils +=
-          `<path d="${d}" stroke="rgba(60,28,10,.28)" stroke-width="3.4" transform="translate(1 5)"/>` +
-          `<path d="${d}" stroke="url(#menu-wire)" stroke-width="3.6"/>` +
-          `<path d="${d}" stroke="rgba(255,245,225,.75)" stroke-width="1" transform="translate(0 -.9)"/>`;
-      }
-    }
     binding.setAttribute("height", String(H));
     binding.innerHTML =
-      '<defs><linearGradient id="menu-wire" gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="16" y2="0">' +
-      '<stop offset="0" stop-color="#3B2A1E"/><stop offset=".5" stop-color="#C9A05A"/><stop offset="1" stop-color="#3B2A1E"/>' +
-      "</linearGradient></defs>" +
-      `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none" stroke-linecap="round">${coils}</g>`;
+    `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none">` +
+      `<line x1="0" y1="0" x2="0" y2="${PAGE_H}" stroke="rgba(68, 36, 16, 0.35)" stroke-width="1.5" />` +
+      `<line x1="-1.5" y1="0" x2="-1.5" y2="${PAGE_H}" stroke="rgba(90, 52, 24, 0.12)" stroke-width="1" />` +
+      `<line x1="1.5" y1="0" x2="1.5" y2="${PAGE_H}" stroke="rgba(255, 250, 240, 0.45)" stroke-width="1" />` +
+      `</g>`;
   }
 
   function rest() {
@@ -138,6 +128,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     flapWrap.style.display = "none";
     fill(baseLeft, null);
     fill(baseRight, null);
+    binding.style.display = "";
     if (single) {
       fill(baseRight, pages[pos], "r");
       place(baseRight, 0);
@@ -178,6 +169,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     flap.appendChild(shadeFlap);
     flap.style.width = `${W}px`;
     flap.style.height = `${H}px`;
+    binding.style.display = "none";
 
     const x = single && dir < 0 ? -W : W - 0.5;
     const started: Turn = {

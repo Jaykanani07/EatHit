@@ -94,7 +94,7 @@
   width: 1px;
   overflow: visible;
   pointer-events: none;
-  z-index: 7;
+  z-index: 3;
 }
 
 /* ---- pages ---------------------------------------------------------------- */
@@ -118,30 +118,26 @@
   transform-origin: 0 0;
 }
 
-/* punched holes and the soft dip into the binding */
+/* soft dip into the center book spine */
 .left .in::before,
 .right .in::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 44px;
+  width: 36px;
   z-index: 5;
   pointer-events: none;
 }
 
 .left .in::before {
   right: 0;
-  background:
-    radial-gradient(circle, #4a2e22 0 4.5px, rgba(74, 46, 34, 0.25) 5.5px, transparent 6.5px) right 9px top 0 / 14px 33.333px repeat-y,
-    linear-gradient(to left, rgba(90, 52, 24, 0.24), rgba(90, 52, 24, 0.05) 50%, transparent);
+  background: linear-gradient(to left, rgba(70, 38, 16, 0.24), rgba(70, 38, 16, 0.08) 38%, transparent);
 }
 
 .right .in::before {
   left: 0;
-  background:
-    radial-gradient(circle, #4a2e22 0 4.5px, rgba(74, 46, 34, 0.25) 5.5px, transparent 6.5px) left 9px top 0 / 14px 33.333px repeat-y,
-    linear-gradient(to right, rgba(90, 52, 24, 0.24), rgba(90, 52, 24, 0.05) 50%, transparent);
+  background: linear-gradient(to right, rgba(70, 38, 16, 0.24), rgba(70, 38, 16, 0.08) 38%, transparent);
 }
 
 .ruled {
@@ -346,4 +342,4 @@
 
 .toc:hover b {
   color: #c33130;
-}
+}
