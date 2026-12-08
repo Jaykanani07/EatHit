@@ -211,7 +211,6 @@ export default function MenuBook({ products }: { products: Product[] }) {
                 </button>
               ))}
               {products.length === 0 && <p style={{ lineHeight: "28px" }}>New flavours are on the way. Please check back soon.</p>}
-              <p className={styles.hand} style={{ marginTop: 26, fontSize: 28, color: "#B8761C" }}>tap a name to jump there &#8599;</p>
             </div>
             <Doodle name="cup" color="#C79A63" size={70} style={{ right: 40, bottom: 46 }} />
           </Page>

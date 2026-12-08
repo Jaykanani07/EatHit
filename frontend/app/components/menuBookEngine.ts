@@ -60,6 +60,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   let last = 0;
   let grab: {
     id: number; x: number; y: number; sx: number; moved: number; lastX: number; at: number; vx: number;
+    cy: number; tapDir: 1 | -1;
   } | null = null;
 
   const maxPos = () => (single ? N - 1 : N / 2 - 1);
@@ -113,7 +114,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   function drawBinding() {
     binding.setAttribute("height", String(H));
     binding.innerHTML =
-    `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none">` +
+      `<g transform="translate(${spine()} 0) scale(${W / PAGE_W})" fill="none">` +
       `<line x1="0" y1="0" x2="0" y2="${PAGE_H}" stroke="rgba(68, 36, 16, 0.35)" stroke-width="1.5" />` +
       `<line x1="-1.5" y1="0" x2="-1.5" y2="${PAGE_H}" stroke="rgba(90, 52, 24, 0.12)" stroke-width="1" />` +
       `<line x1="1.5" y1="0" x2="1.5" y2="${PAGE_H}" stroke="rgba(255, 250, 240, 0.45)" stroke-width="1" />` +
@@ -357,16 +358,32 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   function onDown(e: PointerEvent) {
     if ((e.target as Element).closest("button, a") || e.button > 0) return;
     const p = local(e);
-    const dir = single ? (p.x > W * 0.35 ? 1 : -1) : p.x > 0 ? 1 : -1;
-    const peeking = turn?.mode === "peek" && turn.dir === dir ? turn : null;
+    const cy = p.y < H / 2 ? 0 : H;
+    const tapDir: 1 | -1 = single ? (p.x > W * 0.35 ? 1 : -1) : p.x > 0 ? 1 : -1;
+
+    if (single) {
+      // Wait for swipe direction (or tap on pointerup) before starting the turn
+      // so swiping left/right works from anywhere on the mobile page.
+      grab = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, sx: W,
+        moved: 0, lastX: e.clientX, at: performance.now(), vx: 0,
+        cy, tapDir,
+      };
+      book.setPointerCapture(e.pointerId);
+      book.classList.add(classes.dragging);
+      return;
+    }
+
+    const peeking = turn?.mode === "peek" && turn.dir === tapDir ? turn : null;
     if (!peeking) flush();
-    const to = pos + dir;
+    const to = pos + tapDir;
     if (to < 0 || to > maxPos()) return;
-    const active = peeking ?? begin(to, p.y < H / 2 ? 0 : H);
+    const active = peeking ?? begin(to, cy);
     active.mode = "drag";
     grab = {
-      id: e.pointerId, x: e.clientX, y: e.clientY, sx: single ? W : Math.abs(p.x),
+      id: e.pointerId, x: e.clientX, y: e.clientY, sx: Math.abs(p.x),
       moved: 0, lastX: e.clientX, at: performance.now(), vx: 0,
+      cy, tapDir,
     };
     book.setPointerCapture(e.pointerId);
     book.classList.add(classes.dragging);
@@ -379,7 +396,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       hover(e);
       return;
     }
-    if (!turn || e.pointerId !== grab.id) return;
+    if (e.pointerId !== grab.id) return;
     const dx = e.clientX - grab.x;
     const dy = e.clientY - grab.y;
     grab.moved = Math.max(grab.moved, Math.hypot(dx, dy));
@@ -387,6 +404,18 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     grab.vx = ((e.clientX - grab.lastX) / Math.max(1, now - grab.at)) * 1000;
     grab.lastX = e.clientX;
     grab.at = now;
+
+    if (single && !turn) {
+      if (Math.abs(dx) < 6 || Math.abs(dy) > Math.abs(dx) * 1.4) return;
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      const to = pos + dir;
+      if (to < 0 || to > maxPos()) return;
+      flush();
+      begin(to, grab.cy);
+      last = performance.now();
+    }
+
+    if (!turn) return;
     const gain = Math.max(1, Math.min(2.2, W / Math.max(1, grab.sx)));
     const x = single ? (turn.dir > 0 ? W : -W) + dx * 2 : W + dx * turn.dir * gain;
     const cx = Math.max(-W, Math.min(W - 0.5, x));
@@ -400,19 +429,24 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     book.classList.remove(classes.dragging);
     const g = grab;
     grab = null;
-    if (!turn) return;
     // the browser took the gesture to scroll the page
     if (e.type === "pointercancel") {
-      settle(false);
+      if (turn) settle(false);
       return;
     }
+    if (single && !turn) {
+      if (g.moved < 10) go(pos + g.tapDir);
+      return;
+    }
+    if (!turn) return;
     if (g.moved < 6) {
       settle(true);
       return;
     }
     const speed = performance.now() - g.at < 90 ? g.vx : 0;
-    const thrown = turn.P.x + speed * turn.dir * 0.22;
-    settle(single && turn.dir < 0 ? thrown > -W * 0.45 : thrown < W * 0.2);
+    const sign = single && turn.dir < 0 ? 1 : turn.dir;
+    const thrown = turn.P.x + speed * sign * 0.22;
+    settle(single ? (turn.dir < 0 ? thrown > -W * 0.45 : thrown < W * 0.45) : thrown < W * 0.2);
   }
 
   // lifts a corner a little when the mouse is near it

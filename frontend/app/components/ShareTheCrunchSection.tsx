@@ -382,7 +382,7 @@ export default function ShareTheCrunchSection() {
       <div className="sticky top-0 h-[100svh] w-full overflow-x-clip flex flex-col items-center justify-center pointer-events-auto">
         {/* Subtle authentic paper grain texture overlay */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-[0.035] mix-blend-multiply"
+          className="absolute inset-0 pointer-events-none opacity-[0.035]"
           style={{
             backgroundImage: `radial-gradient(#19120D 1px, transparent 1px)`,
             backgroundSize: "24px 24px",
@@ -458,6 +458,7 @@ export default function ShareTheCrunchSection() {
                 y: transforms.y,
                 scale: transforms.scale,
                 opacity: transforms.opacity,
+                willChange: "transform, opacity",
               }}
               className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto select-none ${
                 isHovered ? "z-[35]" : "z-[20]"
@@ -474,6 +475,7 @@ export default function ShareTheCrunchSection() {
                   rotate: transforms.rotate,
                   width: "clamp(230px, 24vw, 390px)",
                   height: "clamp(230px, 24vw, 390px)",
+                  willChange: "transform",
                 }}
                 className="relative block rounded-full select-none"
               >
@@ -510,7 +512,7 @@ export default function ShareTheCrunchSection() {
                     alt={plate.alt}
                     fill
                     sizes="(max-width: 768px) 190px, (max-width: 1200px) 290px, 360px"
-                    className="object-contain pointer-events-none select-none transition-all duration-300"
+                    className="object-contain pointer-events-none select-none"
                     priority={index < 3}
                   />
                 </motion.div>

@@ -39,13 +39,21 @@ export default function BavetWaveText({
     buffer.height = CANVAS_HEIGHT;
 
     const bCtx = buffer.getContext("2d", { alpha: true });
-    if (!bCtx) return;
+    const renderCtx = canvas.getContext("2d");
+    if (!bCtx || !renderCtx) return;
 
     function drawSourceText() {
       if (!bCtx) return;
       bCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       bCtx.textAlign = "center";
       bCtx.textBaseline = "middle";
+
+      // Bake the soft drop-shadow once into the offscreen buffer instead of
+      // running a CSS filter: drop-shadow across 2000x900 every animation frame.
+      bCtx.shadowColor = "rgba(195, 49, 48, 0.12)";
+      bCtx.shadowBlur = 32;
+      bCtx.shadowOffsetX = 0;
+      bCtx.shadowOffsetY = 16;
 
       // IMPORTANT: Standard CSS font string ONLY. Never include var(--...) in canvas font.
       bCtx.font = 'normal 290px "Krisha", "Bebas Neue", "Anton", Impact, sans-serif';
@@ -102,16 +110,19 @@ export default function BavetWaveText({
 
     // Continuous Sine-Wave (Flag-Ripple) Text Distortion Parameters
     let time = 0;
-    const sliceWidth = 2; // Width of each vertical strip in px
+    const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 768;
+    const sliceWidth = isSmallScreen ? 6 : 3; // Visually identical ripple with 3x fewer drawImage calls on mobile
     const amplitudeY = 18; // Vertical wave displacement (flag ripple)
     const amplitudeScale = 0.038; // 3D depth expansion/contraction
     const frequency = 0.005; // Wave width across the letters
     const speed = 0.03; // Smooth continuous waving banner motion
+    let isVisible = false;
 
     function renderWave() {
-      if (!canvas || !buffer) return;
-      const renderCtx = canvas.getContext("2d");
-      if (!renderCtx) return;
+      if (!isVisible || !canvas || !buffer || !renderCtx) {
+        animRef.current = null;
+        return;
+      }
 
       renderCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
@@ -140,12 +151,37 @@ export default function BavetWaveText({
       animRef.current = requestAnimationFrame(renderWave);
     }
 
-    renderWave();
+    const startLoop = () => {
+      if (!isVisible && animRef.current === null) {
+        isVisible = true;
+        animRef.current = requestAnimationFrame(renderWave);
+      }
+    };
+
+    const stopLoop = () => {
+      isVisible = false;
+      if (animRef.current !== null) {
+        cancelAnimationFrame(animRef.current);
+        animRef.current = null;
+      }
+    };
+
+    // Only run the canvas wave loop while the canvas is actually visible in the viewport
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
 
     return () => {
-      if (animRef.current) {
-        cancelAnimationFrame(animRef.current);
-      }
+      observer.disconnect();
+      stopLoop();
     };
   }, [line1, line2]);
 
@@ -162,7 +198,7 @@ export default function BavetWaveText({
       {/* 2D Canvas centered dead in the middle without asymmetric tilting */}
       <canvas
         ref={canvasRef}
-        className="w-full max-w-[1240px] h-auto drop-shadow-[0_16px_32px_rgba(195,49,48,0.12)]"
+        className="w-full max-w-[1240px] h-auto"
         style={{
           aspectRatio: "2000 / 900",
           transform: "none",
