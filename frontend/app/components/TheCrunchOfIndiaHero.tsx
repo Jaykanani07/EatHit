@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image, { getImageProps } from "next/image";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface FlavorItem {
@@ -269,25 +268,26 @@ function Disc({
   );
 }
 
-// Bounded sequence covering all 5 khakhras starting from Plain (2):
+// Continuous loop sequence covering all 5 khakhras starting from Plain (2):
 // Step 0: Plain Khakhra (index 2)
 // Step 1: Jeera Khakhra (index 3)
 // Step 2: Lasun Khakhra (index 4)
 // Step 3: Masala Khakhra (index 0)
-// Step 4: Methi Khakhra (index 1) - Final product, bounded (does not loop)
+// Step 4: Methi Khakhra (index 1)
 const SEQUENCE: number[] = [2, 3, 4, 0, 1];
-const LOCK_DURATION_MS = 750;
+const AUTO_ADVANCE_MS = 2500;
 
 export default function TheCrunchOfIndiaHero() {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [prevStep, setPrevStep] = useState(0);
-  const [direction, setDirection] = useState<number>(1);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const wheelLockRef = useRef(false);
-  const wasScrolledDownRef = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [{ step: currentStep, prevStep, direction }, setCarousel] = useState({
+    step: 0,
+    prevStep: 0,
+    direction: 1,
+  });
+  const [isVisible, setIsVisible] = useState(true);
+  const [resetNonce, setResetNonce] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
-  const isTransitioningToNextRef = useRef(false);
 
   const currentIndex = SEQUENCE[currentStep];
   const prevIndex = SEQUENCE[prevStep];
@@ -303,156 +303,54 @@ export default function TheCrunchOfIndiaHero() {
     });
   }, []);
 
-  // Cleanup body overflow on unmount
+  // Pause auto-advance timer when hero is scrolled out of view
   useEffect(() => {
-    return () => {
-      document.body.style.overflowY = "";
-    };
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
-  // Control page scroll locking:
-  // When at the hero section and haven't finished scrolling to the last khakhra (Methi),
-  // lock body scroll so Section 1 CANNOT be skipped and user scrolls through all khakhras.
+  // Auto-advance khakhra every 2.5 seconds without blocking page scroll
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!isVisible) return;
+    const timer = setInterval(() => {
+      setCarousel((s) => ({
+        step: (s.step + 1) % SEQUENCE.length,
+        prevStep: s.step,
+        direction: 1,
+      }));
+    }, AUTO_ADVANCE_MS);
+    return () => clearInterval(timer);
+  }, [isVisible, resetNonce]);
 
-    if (currentStep < SEQUENCE.length - 1 && window.scrollY <= 10) {
-      document.body.style.overflowY = "hidden";
-    } else {
-      document.body.style.overflowY = "";
-    }
-
-    return () => {
-      document.body.style.overflowY = "";
-    };
-  }, [currentStep]);
-
-  // Absorb upward momentum when scrolling back to the top from Section 2
-  useEffect(() => {
-    const handleScroll = () => {
-      const atTop = window.scrollY <= 10;
-      if (!atTop) {
-        wasScrolledDownRef.current = true;
-      } else if (wasScrolledDownRef.current) {
-        // Just returned to top from below: absorb momentum so Methi isn't accidentally skipped
-        wheelLockRef.current = true;
-        setTimeout(() => {
-          wheelLockRef.current = false;
-          wasScrolledDownRef.current = false;
-        }, 500);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+  const stepCarousel = useCallback((delta: 1 | -1) => {
+    setCarousel((s) => ({
+      step: (s.step + delta + SEQUENCE.length) % SEQUENCE.length,
+      prevStep: s.step,
+      direction: delta,
+    }));
+    setResetNonce((n) => n + 1);
   }, []);
 
-  const goToNext = useCallback(() => {
-    if (isAnimating || wheelLockRef.current) return;
-    if (currentStep >= SEQUENCE.length - 1) return; // Do not advance past the last khakhra
-
-    setIsAnimating(true);
-    wheelLockRef.current = true;
-    setDirection(1);
-    setPrevStep(currentStep);
-    const nextStep = Math.min(currentStep + 1, SEQUENCE.length - 1);
-    setCurrentStep(nextStep);
-
-    setTimeout(() => {
-      setIsAnimating(false);
-      wheelLockRef.current = false;
-    }, LOCK_DURATION_MS);
-  }, [currentStep, isAnimating]);
-
-  const goToPrev = useCallback(() => {
-    if (isAnimating || wheelLockRef.current) return;
-    if (currentStep <= 0) return; // Do not move backwards past initial Plain khakhra
-
-    setIsAnimating(true);
-    wheelLockRef.current = true;
-    setDirection(-1);
-    setPrevStep(currentStep);
-    setCurrentStep((prev) => Math.max(prev - 1, 0));
-
-    setTimeout(() => {
-      setIsAnimating(false);
-      wheelLockRef.current = false;
-    }, LOCK_DURATION_MS);
-  }, [currentStep, isAnimating]);
-
-  // Desktop wheel scroll advances carousel smoothly with right-side entries
-  useEffect(() => {
-    const handleWheel = (e: WheelEvent) => {
-      const isAtTop = window.scrollY <= 10;
-      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (Math.abs(delta) <= 15) return;
-
-      if (isAtTop) {
-        // While animating or in cooldown lock, suppress all wheel events completely
-        // to prevent trailing wheel/trackpad inertia from cutting off transitions
-        if (wheelLockRef.current || isAnimating) {
-          e.preventDefault();
-          return;
-        }
-
-        if (delta > 0) {
-          // Scrolling DOWN
-          if (currentStep < SEQUENCE.length - 1) {
-            // First section is compulsory and cannot be skipped by scrolling
-            e.preventDefault();
-            goToNext();
-          } else {
-            // Already at the last khakhra (Methi)
-            // User has finished Section 1 and deliberately scrolled down to proceed to Section 2
-            if (isTransitioningToNextRef.current) {
-              e.preventDefault();
-              return;
-            }
-
-            e.preventDefault();
-            isTransitioningToNextRef.current = true;
-            document.body.style.overflowY = "";
-            document.getElementById("brand-statement")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            setTimeout(() => {
-              isTransitioningToNextRef.current = false;
-            }, 1200);
-          }
-        } else if (delta < 0) {
-          // Scrolling UP
-          if (currentStep > 0) {
-            e.preventDefault();
-            goToPrev();
-          }
-        }
-      }
-    };
-
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    return () => window.removeEventListener("wheel", handleWheel);
-  }, [goToNext, goToPrev, currentStep, isAnimating]);
-
-  // Keyboard navigation
+  // Optional horizontal keyboard navigation (does not intercept vertical scrolling)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        if (isAnimating || wheelLockRef.current) return;
-        if (currentStep < SEQUENCE.length - 1) {
-          goToNext();
-        } else {
-          document.body.style.overflowY = "";
-          document.getElementById("brand-statement")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        if (isAnimating || wheelLockRef.current) return;
-        goToPrev();
+      if (e.key === "ArrowRight") {
+        stepCarousel(1);
+      } else if (e.key === "ArrowLeft") {
+        stepCarousel(-1);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goToNext, goToPrev, currentStep, isAnimating]);
+  }, [stepCarousel]);
 
-  // Touch swipe support for mobile
+  // Optional horizontal swipe on mobile (vertical touch scroll remains completely native)
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
     touchStartYRef.current = e.touches[0].clientY;
@@ -460,33 +358,13 @@ export default function TheCrunchOfIndiaHero() {
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartXRef.current === null || touchStartYRef.current === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-    const diffX = touchEndX - touchStartXRef.current;
-    const diffY = touchEndY - touchStartYRef.current;
+    const diffX = e.changedTouches[0].clientX - touchStartXRef.current;
+    const diffY = e.changedTouches[0].clientY - touchStartYRef.current;
     touchStartXRef.current = null;
     touchStartYRef.current = null;
 
-    if (isAnimating || wheelLockRef.current) return;
-
-    const isHorizontal = Math.abs(diffX) > Math.abs(diffY);
-    const delta = isHorizontal ? diffX : diffY;
-
-    if (Math.abs(delta) > 35) {
-      if (delta < 0) {
-        // Swiping UP or LEFT -> Next
-        if (currentStep < SEQUENCE.length - 1) {
-          goToNext();
-        } else {
-          document.body.style.overflowY = "";
-          document.getElementById("brand-statement")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      } else {
-        // Swiping DOWN or RIGHT -> Prev
-        if (currentStep > 0) {
-          goToPrev();
-        }
-      }
+    if (Math.abs(diffX) > Math.abs(diffY) * 1.2 && Math.abs(diffX) > 40) {
+      stepCarousel(diffX < 0 ? 1 : -1);
     }
   };
 
@@ -494,8 +372,8 @@ export default function TheCrunchOfIndiaHero() {
 
   return (
     <section
-      className="relative w-full h-full max-h-screen overflow-hidden text-[#2B1810] select-none"
-      style={{ touchAction: currentStep < SEQUENCE.length - 1 ? "none" : "pan-y" }}
+      ref={sectionRef}
+      className="relative w-full h-full max-h-screen overflow-hidden text-[#2B1810] select-none touch-pan-y"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
