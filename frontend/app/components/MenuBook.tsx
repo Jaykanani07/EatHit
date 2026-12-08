@@ -39,7 +39,7 @@ function Tape({ style }: { style: CSSProperties }) {
 function Round({ flavour, size, style }: { flavour: string; size: number; style: CSSProperties }) {
   return (
     <Image
-      src={`/images/products/${flavour}-khakhra.png`}
+      src={`/images/products/${flavour}-khakhra.webp`}
       alt=""
       width={size}
       height={size}

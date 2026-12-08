@@ -57,7 +57,7 @@ export default function ContactPage() {
 
         <div className="relative justify-self-center">
           <Image
-            src="/images/products/masala-pouch.png"
+            src="/images/products/masala-pouch.webp"
             alt="Masala Khakhra pack"
             width={1145}
             height={1374}

@@ -167,7 +167,7 @@ export default function AboutUsSection() {
                 {/* The Real Khakhra Hero Disc Asset */}
                 <div className="relative w-[82%] h-[82%] rounded-full select-none cursor-pointer transition-transform duration-500 hover:scale-105">
                   <Image
-                    src="/images/products/masala-khakhra.png"
+                    src="/images/products/masala-khakhra.webp"
                     alt="Authentic EatHit Masala Khakhra Tawa Roasted Disc"
                     fill
                     sizes="(max-width: 768px) 300px, 420px"
