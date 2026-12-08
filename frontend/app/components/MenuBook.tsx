@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "../data/products";
-import { startMenuBook } from "./menuBookEngine";
+import { startMenuBook, type MenuBookState } from "./menuBookEngine";
 import styles from "./MenuBook.module.css";
 
 const EMAIL = "hello@eathitfoods.com";
@@ -122,6 +123,8 @@ function DetailPage({ product, index }: { product: Product; index: number }) {
 
 export default function MenuBook({ products }: { products: Product[] }) {
   const root = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<{ prev: () => void; next: () => void } | null>(null);
+  const [bookState, setBookState] = useState<MenuBookState>({ pos: 0, maxPos: 0, single: false });
 
   useEffect(() => {
     const stage = root.current;
@@ -129,7 +132,7 @@ export default function MenuBook({ products }: { products: Product[] }) {
     const part = <T extends Element = HTMLElement>(name: string) =>
       stage.querySelector(`[data-part="${name}"]`) as unknown as T;
 
-    return startMenuBook(
+    const book = startMenuBook(
       {
         stage,
         book: part("book"),
@@ -151,7 +154,14 @@ export default function MenuBook({ products }: { products: Product[] }) {
       },
       { left: styles.left, right: styles.right, dragging: styles.dragging, ready: styles.ready },
       products.map((p) => p.id),
+      setBookState,
     );
+    controlsRef.current = { prev: book.prev, next: book.next };
+
+    return () => {
+      controlsRef.current = null;
+      book.destroy();
+    };
   }, [products]);
 
   return (
@@ -246,6 +256,29 @@ export default function MenuBook({ products }: { products: Product[] }) {
             <Doodle name="wheat" color="#B8761C" size={90} style={{ right: 44, bottom: 48 }} />
           </Page>
         </div>
+
+        {bookState.single && (
+          <>
+            <button
+              type="button"
+              onClick={() => controlsRef.current?.prev()}
+              disabled={bookState.pos <= 0}
+              aria-label="Previous page"
+              className="absolute bottom-2.5 left-3 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-[#FFFBF2]/90 border border-[#6E2D1F]/25 text-[#2B1B12] shadow-sm transition active:scale-95 active:bg-[#C33130] active:text-white active:border-[#C33130] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" strokeWidth={2.4} />
+            </button>
+            <button
+              type="button"
+              onClick={() => controlsRef.current?.next()}
+              disabled={bookState.pos >= bookState.maxPos}
+              aria-label="Next page"
+              className="absolute bottom-2.5 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-[#FFFBF2]/90 border border-[#6E2D1F]/25 text-[#2B1B12] shadow-sm transition active:scale-95 active:bg-[#C33130] active:text-white active:border-[#C33130] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" strokeWidth={2.4} />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

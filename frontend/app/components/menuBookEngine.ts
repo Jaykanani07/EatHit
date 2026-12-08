@@ -36,12 +36,18 @@ export type MenuBookParts = {
 };
 
 export type MenuBookClasses = { left: string; right: string; dragging: string; ready: string };
+export type MenuBookState = { pos: number; maxPos: number; single: boolean };
 
 const PAGE_W = 440;
 const PAGE_H = 600;
 const PHONE = 760;
 
-export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, productIds: string[]) {
+export function startMenuBook(
+  parts: MenuBookParts,
+  classes: MenuBookClasses,
+  productIds: string[],
+  onStateChange?: (state: MenuBookState) => void,
+) {
   const {
     stage, book, store, ground, ribbon, edgeLeft, edgeRight, baseLeft, baseRight,
     under, front, flap, flapWrap, binding, shadeUnder, shadeFlap, blank,
@@ -142,6 +148,7 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
       place(baseRight, W);
     }
     chrome(pos);
+    onStateChange?.({ pos, maxPos: maxPos(), single });
   }
 
   /* ---- folding ----------------------------------------------------------- */
@@ -500,11 +507,15 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
     if (to !== null) go(to);
   }
 
+  function stepBy(delta: 1 | -1) {
+    go((turn?.mode === "finish" ? turn.to : pos) + delta);
+  }
+
   function onKey(e: KeyboardEvent) {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     const r = stage.getBoundingClientRect();
     if (!step || r.bottom < window.innerHeight * 0.4) return;
-    go((turn?.mode === "finish" ? turn.to : pos) + step);
+    stepBy(step);
   }
 
   /* ---- sizing ------------------------------------------------------------ */
@@ -554,19 +565,23 @@ export function startMenuBook(parts: MenuBookParts, classes: MenuBookClasses, pr
   openFromHash();
   book.classList.add(classes.ready);
 
-  return () => {
-    cancelAnimationFrame(raf);
-    observer.disconnect();
-    book.removeEventListener("pointerdown", onDown);
-    book.removeEventListener("pointermove", onMove);
-    book.removeEventListener("pointerup", onUp);
-    book.removeEventListener("pointercancel", onUp);
-    book.removeEventListener("pointerleave", onLeave);
-    book.removeEventListener("click", onClick);
-    window.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", openFromHash);
-    for (const layer of [front, flap, under, baseLeft, baseRight]) fill(layer, null);
-    // back into reading order, so a restart finds the pages as React rendered them
-    for (const page of pages) store.appendChild(page);
+  return {
+    prev: () => stepBy(-1),
+    next: () => stepBy(1),
+    destroy: () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      book.removeEventListener("pointerdown", onDown);
+      book.removeEventListener("pointermove", onMove);
+      book.removeEventListener("pointerup", onUp);
+      book.removeEventListener("pointercancel", onUp);
+      book.removeEventListener("pointerleave", onLeave);
+      book.removeEventListener("click", onClick);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", openFromHash);
+      for (const layer of [front, flap, under, baseLeft, baseRight]) fill(layer, null);
+      // back into reading order, so a restart finds the pages as React rendered them
+      for (const page of pages) store.appendChild(page);
+    },
   };
 }
