@@ -538,13 +538,13 @@ export default function TheCrunchOfIndiaHero() {
           >
             <h1
               className="font-black uppercase tracking-tight font-[family-name:var(--font-outfit)] leading-[0.84] text-[#24120A]"
-              style={{ fontSize: "clamp(min(2rem, 11vw), 4.8cqw, 5.8rem)" }}
+              style={{ fontSize: "clamp(min(2rem, 11vw), min(4.8cqw, 14vw), 5.8rem)" }}
             >
               THE CRUNCH
               <br />
               <span
                 className="relative inline-block text-[#D48B28] font-[family-name:var(--font-caveat)] capitalize -rotate-2 -mt-1 sm:-mt-2 drop-shadow-sm"
-                style={{ fontSize: "clamp(min(2.6rem, 14vw), 6.2cqw, 7.5rem)" }}
+                style={{ fontSize: "clamp(min(2.6rem, 14vw), min(6.2cqw, 19vw), 7.5rem)" }}
               >
                 Of India
                 {/* Golden Brush Underline */}
