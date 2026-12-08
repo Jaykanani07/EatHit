@@ -540,13 +540,14 @@ export default function TheCrunchOfIndiaHero() {
               className="font-black uppercase tracking-tight font-[family-name:var(--font-outfit)] leading-[0.84] text-[#24120A]"
               style={{ fontSize: "clamp(min(2rem, 11vw), min(4.8cqw, 14vw), 5.8rem)" }}
             >
-              THE CRUNCH
+              THE CRUNCH{" "}
               <br />
               <span
                 className="relative inline-block text-[#D48B28] font-[family-name:var(--font-caveat)] capitalize -rotate-2 -mt-1 sm:-mt-2 drop-shadow-sm"
                 style={{ fontSize: "clamp(min(2.6rem, 14vw), min(6.2cqw, 19vw), 7.5rem)" }}
               >
                 Of India
+                <span className="sr-only"> — EatHit Lite roasted Gujarati khakhra</span>
                 {/* Golden Brush Underline */}
                 <svg
                   className="absolute -bottom-[0.5cqw] left-1/2 -translate-x-1/2 w-[85%] h-[1.2cqw] min-h-[10px] text-[#E69A28] pointer-events-none"

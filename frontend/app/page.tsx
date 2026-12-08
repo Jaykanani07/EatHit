@@ -2,6 +2,16 @@ import TheCrunchOfIndiaHero from "./components/TheCrunchOfIndiaHero";
 import BrandStatementSection from "./components/BrandStatementSection";
 import ShareTheCrunchSection from "./components/ShareTheCrunchSection";
 import CrunchRainSection from "./components/CrunchRainSection";
+import { pageMeta, SITE_DESCRIPTION } from "./site";
+
+export const metadata = {
+  ...pageMeta({
+    title: "Roasted Gujarati Khakhra",
+    description: SITE_DESCRIPTION,
+    path: "/",
+  }),
+  title: { absolute: "EatHit Lite — Roasted Gujarati Khakhra | The Crunch of India" },
+};
 
 export default function Home() {
   return (

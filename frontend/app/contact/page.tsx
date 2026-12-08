@@ -1,11 +1,13 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { pageMeta } from "../site";
 
-export const metadata = {
-  title: "Contact Us — EatHit Foods",
+export const metadata = pageMeta({
+  title: "Contact Us",
   description:
-    "Get in touch with EatHit Foods for questions, feedback, and stockist or wholesale enquiries.",
-};
+    "Contact EatHit Foods for questions, feedback, and stockist or wholesale khakhra enquiries. Email hello@eathitfoods.com or message us on Instagram.",
+  path: "/contact",
+});
 
 const EMAIL = "hello@eathitfoods.com";
 const INSTAGRAM_URL = "https://www.instagram.com/eathitfoods";
@@ -19,9 +21,10 @@ export default function ContactPage() {
       <div className="mx-auto grid max-w-[72rem] grid-cols-1 items-center gap-14 px-4 pb-28 pt-28 sm:px-8 sm:pt-32 md:grid-cols-2 md:gap-16 md:pb-36">
         <section>
           <h1 className="m-0 font-krisha text-[clamp(4.5rem,11vw,10rem)] font-normal uppercase leading-[0.82]">
-            Say
+            Say{" "}
             <br />
             <span className="text-brand-red">hello.</span>
+            <span className="sr-only"> — contact EatHit Foods</span>
           </h1>
           <p className="m-0 mt-7 max-w-[26rem] text-lg leading-relaxed text-[#6B5E52] sm:text-[19px]">
             Questions, feedback, or want EatHit in your store? Send us a note and we&apos;ll get back

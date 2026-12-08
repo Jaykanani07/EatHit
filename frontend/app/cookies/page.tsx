@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, Cookie } from "lucide-react";
+import { pageMeta } from "../site";
 import { CONSENT_COOKIE, CookieSettingsButton } from "../components/CookieConsent";
 
-export const metadata = {
-  title: "Cookie Policy — EatHit Foods",
+export const metadata = pageMeta({
+  title: "Cookie Policy",
   description: "How EatHit Foods uses cookies and similar technologies on this website.",
-};
+  path: "/cookies",
+});
 
 const LAST_UPDATED = "27 November 2026";
 

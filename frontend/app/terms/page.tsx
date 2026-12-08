@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
+import { pageMeta } from "../site";
 
-export const metadata = {
-  title: "Terms & Conditions — EatHit Foods",
+export const metadata = pageMeta({
+  title: "Terms and Conditions",
   description: "Terms and Conditions governing the use of the EatHit Foods website.",
-};
+  path: "/terms",
+});
 
 const LAST_UPDATED = "27 November 2026";
 
