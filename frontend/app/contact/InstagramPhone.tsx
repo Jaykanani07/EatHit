@@ -22,9 +22,9 @@ const HIGHLIGHTS = ["masala", "methi", "jeera", "lasan", "plain"].map((id) => ({
   src: `/images/finale/disc-${file(id)}.webp`,
 }));
 
-type Post = { id: string | null; src?: string; bg: string; kind: "pouch" | "disc" | "soon" };
+type Post = { id: string; src: string; bg: string; kind: "pouch" | "disc" };
 
-const RAW_POSTS: Post[] = [
+const RAW_POSTS: Omit<Post, "src">[] = [
   { id: "masala", kind: "pouch", bg: "#C4301A" },
   { id: "methi", kind: "pouch", bg: "#477528" },
   { id: "jeera", kind: "pouch", bg: "#A9541C" },
@@ -33,13 +33,12 @@ const RAW_POSTS: Post[] = [
   { id: "jeera", kind: "disc", bg: "#A9541C" },
   { id: "masala", kind: "disc", bg: "#C4301A" },
   { id: "methi", kind: "disc", bg: "#477528" },
-  { id: null, kind: "soon", bg: "#2B1810" },
+  { id: "plain", kind: "disc", bg: "#F2BE3A" },
 ];
 
-const POSTS: Post[] = RAW_POSTS.map((p) => (p.id ? { ...p, src: `/images/finale/${p.kind}-${file(p.id)}.webp` } : p));
+const POSTS: Post[] = RAW_POSTS.map((p) => ({ ...p, src: `/images/finale/${p.kind}-${file(p.id)}.webp` }));
 
 const caption = (p: Post) => {
-  if (!p.id) return "Bhakhri is coming soon. Follow us to hear first.";
   const prod = byId(p.id);
   return `${prod.name} Khakhra, ${prod.line}. ${prod.desc}`;
 };
@@ -158,20 +157,12 @@ export default function InstagramPhone() {
             <li key={i}>
               <button
                 type="button"
-                className={`${styles.tile} ${p.kind === "disc" ? styles.disc : ""} ${p.kind === "soon" ? styles.soon : ""}`}
+                className={`${styles.tile} ${p.kind === "disc" ? styles.disc : ""}`}
                 style={{ background: p.bg }}
                 onClick={(e) => open({ type: "post", i }, e)}
-                aria-label={`Open post: ${p.id ? `${byId(p.id).name} khakhra` : "Bhakhri coming soon"}`}
+                aria-label={`Open post: ${byId(p.id).name} khakhra`}
               >
-                {p.src ? (
-                  <Image src={p.src} alt="" width={110} height={120} sizes="110px" />
-                ) : (
-                  <span>
-                    Bhakhri
-                    <br />
-                    <em>soon</em>
-                  </span>
-                )}
+                <Image src={p.src} alt="" width={110} height={120} sizes="110px" />
                 <Heart className={styles.heart} aria-hidden="true" fill="currentColor" />
                 {liked[i] && <Heart className={styles.likedMark} aria-hidden="true" fill="currentColor" />}
               </button>
@@ -251,19 +242,11 @@ export default function InstagramPhone() {
             </div>
 
             <div
-              className={`${styles.postImg} ${post.kind === "disc" ? styles.disc : ""} ${post.kind === "soon" ? styles.soon : ""}`}
+              className={`${styles.postImg} ${post.kind === "disc" ? styles.disc : ""}`}
               style={{ background: post.bg }}
               onDoubleClick={() => likeByDoubleTap(view.i)}
             >
-              {post.src ? (
-                <Image src={post.src} alt={post.id ? `${byId(post.id).name} khakhra` : ""} width={260} height={290} sizes="260px" />
-              ) : (
-                <span>
-                  Bhakhri
-                  <br />
-                  <em>soon</em>
-                </span>
-              )}
+              <Image src={post.src} alt={`${byId(post.id).name} khakhra`} width={260} height={290} sizes="260px" />
               {burst > 0 && <Heart key={burst} className={styles.burst} aria-hidden="true" fill="currentColor" />}
             </div>
 

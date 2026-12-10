@@ -222,21 +222,6 @@
   animation: ring 30s linear infinite;
 }
 
-.soon {
-  color: #eab308;
-  text-align: center;
-  font-family: var(--font-krisha);
-  font-size: 17px;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.soon em {
-  font-family: var(--font-caveat), cursive;
-  font-size: 1.25em;
-  text-transform: none;
-}
-
 .heart {
   position: absolute;
   inset: 0;
@@ -515,10 +500,6 @@
 
 .postImg.disc img {
   width: 80%;
-}
-
-.postImg.soon {
-  font-size: 34px;
 }
 
 .burst {
