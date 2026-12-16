@@ -429,7 +429,7 @@ export default function BrandStatementSection({
       ref={sectionRef}
       id="brand-statement"
       aria-label="Brand Statement: 100% Roasted Never Fried"
-      className={`relative w-full min-h-screen min-h-[100svh] bg-[#F2F0E6] flex flex-col items-center justify-center px-4 sm:px-8 lg:px-12 py-12 sm:py-16 overflow-hidden select-none cursor-default ${className}`}
+      className={`relative w-full min-h-[76svh] md:min-h-screen md:min-h-[100svh] bg-[#F2F0E6] flex flex-col items-center justify-center px-4 sm:px-8 lg:px-12 py-10 sm:py-16 overflow-hidden select-none cursor-default ${className}`}
     >
       {/* ========================================================= */}
       {/* 1. SLANTED KINETIC BACKGROUND TYPOGRAPHY RIBBONS          */}
