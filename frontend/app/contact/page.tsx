@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { pageMeta } from "../site";
+import { pageMeta, CONTACT_EMAIL, INSTAGRAM_URL } from "../site";
+import InstagramPhone from "./InstagramPhone";
 
 export const metadata = pageMeta({
   title: "Contact Us",
@@ -9,9 +9,7 @@ export const metadata = pageMeta({
   path: "/contact",
 });
 
-const EMAIL = "hello@eathitfoods.com";
-const INSTAGRAM_URL = "https://www.instagram.com/eathitfoods";
-const WHOLESALE_MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("Wholesale")}`;
+const WHOLESALE_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Wholesale")}`;
 
 const LINK = "text-xl font-semibold text-brand-dark no-underline transition-colors hover:text-brand-red";
 
@@ -35,10 +33,10 @@ export default function ContactPage() {
             <li className="border-t border-brand-dark/15 py-[18px]">
               <span className="mb-1 block text-[13px] text-[#6B5E52]">Email</span>
               <a
-                href={`mailto:${EMAIL}`}
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="text-xl font-semibold text-brand-red underline decoration-[1.5px] underline-offset-[5px] transition-colors hover:text-[#A82810]"
               >
-                {EMAIL}
+                {CONTACT_EMAIL}
               </a>
             </li>
             <li className="border-t border-brand-dark/15 py-[18px]">
@@ -59,16 +57,8 @@ export default function ContactPage() {
         </section>
 
         <div className="relative justify-self-center">
-          <Image
-            src="/images/products/masala-pouch.webp"
-            alt="Masala Khakhra pack"
-            width={1145}
-            height={1374}
-            priority
-            sizes="(min-width: 768px) 400px, 240px"
-            className="block h-auto w-[240px] rotate-[5deg] drop-shadow-[0_30px_34px_rgba(25,18,13,0.25)] md:w-[min(400px,40vw)]"
-          />
-          <p className="absolute -bottom-3.5 -left-2.5 m-0 -rotate-6 font-[family-name:var(--font-caveat)] text-[1.7rem] font-bold text-[#D48B28] md:-left-8 md:text-[2rem]">
+          <InstagramPhone />
+          <p className="absolute -bottom-14 -left-2.5 z-10 m-0 -rotate-6 font-[family-name:var(--font-caveat)] text-[1.7rem] font-bold text-[#D48B28] md:-left-10 md:text-[2rem]">
             we read every one
           </p>
         </div>
