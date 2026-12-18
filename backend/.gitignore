@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log*
+
+# Product images uploaded through the admin panel stay on this machine.
+uploads/*
+!uploads/.gitkeep
+
+# NOTE: .env is deliberately NOT ignored here.
