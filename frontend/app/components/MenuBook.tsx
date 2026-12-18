@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "../data/products";
+import { isRemoteImage } from "../lib/api";
 import { startMenuBook, type MenuBookState } from "./menuBookEngine";
 import styles from "./MenuBook.module.css";
 
@@ -73,10 +74,10 @@ function ArtPage({ product, index }: { product: Product; index: number }) {
       <div className={styles.band}><b>{pad(index + 1)}</b> {name} Khakhra</div>
       <div className={styles.blob} style={{ left: 44, top: 116, width: 350, height: 330, background: color, opacity: 0.17 }} />
       <div className={styles.blob} style={{ left: 110, top: 230, width: 290, height: 250, background: color, opacity: 0.12, transform: "rotate(60deg)" }} />
-      <Image src={product.pouch} alt={`${name} Khakhra pack`} width={300} height={360} loading="eager" draggable={false} className={styles.pouch} />
+      <Image src={product.pouch} alt={`${name} Khakhra pack`} width={300} height={360} loading="eager" draggable={false} unoptimized={isRemoteImage(product.pouch)} className={styles.pouch} />
       <Tape style={{ left: 50, top: 106, transform: "rotate(-38deg)" }} />
       <Tape style={{ right: 52, top: 96, transform: "rotate(34deg)" }} />
-      <Image src={product.disc} alt="" width={178} height={178} loading="eager" draggable={false} className={styles.disc} />
+      <Image src={product.disc} alt="" width={178} height={178} loading="eager" draggable={false} unoptimized={isRemoteImage(product.disc)} className={styles.disc} />
       <p className={styles.hand} style={{ position: "absolute", left: 36, bottom: 70, zIndex: 2, fontSize: 30, lineHeight: 0.95, transform: "rotate(-7deg)", color }}>
         roasted till<br />it snaps!
       </p>

@@ -127,6 +127,7 @@ const organizationLd = {
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CookieConsent from "./components/CookieConsent";
+import SiteChrome from "./components/SiteChrome";
 
 export default function RootLayout({
   children,
@@ -156,10 +157,12 @@ export default function RootLayout({
       </head>
       <body className="relative min-h-full bg-[#EFE6DC] text-[#2B1810] antialiased selection:bg-[#DC2626] selection:text-white">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd)} />
-        <Header />
+        <SiteChrome><Header /></SiteChrome>
         {children}
-        <Footer />
-        <CookieConsent />
+        <SiteChrome>
+          <Footer />
+          <CookieConsent />
+        </SiteChrome>
       </body>
     </html>
   );
